@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+.ssr/
+
+# 本地环境变量（.env.example 是模板，需要提交）
+.env
+.env.local
+.env.*.local
+
+# 工具缓存
+*.tsbuildinfo
+.eslintcache
+node_modules/.tmp/
+
+# 系统与编辑器
+.DS_Store
+.idea/
+*.log

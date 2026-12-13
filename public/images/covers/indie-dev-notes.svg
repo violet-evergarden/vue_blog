@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#e8dcc4"/>
+  <circle cx="960" cy="170" r="74" fill="#c2410c"/>
+  <path d="M-20 640 C 240 640 280 430 520 430 S 800 250 1220 250" fill="none" stroke="#17171a" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <path d="M-20 700 C 300 700 320 500 560 500 S 840 320 1220 320" fill="none" stroke="#17171a" stroke-opacity="0.2" stroke-width="1.5"/>
+  <g transform="translate(520,430)">
+    <path d="M0 0 V-92" stroke="#17171a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 -92 L46 -74 L0 -56 Z" fill="#17171a"/>
+    <circle r="9" fill="#17171a"/>
+  </g>
+  <g transform="translate(210,610)">
+    <circle r="9" fill="#c2410c"/>
+  </g>
+  <text x="80" y="668" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#17171a" letter-spacing="6">BUILD · SHIP · LEARN</text></svg>

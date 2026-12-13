@@ -1,0 +1,25 @@
+/*
+ * 自托管字体（来自 @fontsource-variable，仅包含拉丁字符子集）。
+ * 中文使用系统字体（苹方 / 鸿蒙黑体 / 思源黑体 / 微软雅黑），不产生额外下载。
+ */
+
+/* Instrument Sans：界面与标题中的拉丁字母、数字 */
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  src: url('../../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2')
+    format('woff2-variations');
+}
+
+/* JetBrains Mono：代码与等宽标签 */
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2-variations');
+}

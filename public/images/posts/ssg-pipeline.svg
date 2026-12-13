@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">
+  <rect width="1200" height="520" fill="#faf9f7"/>
+  <g font-size="20" fill="#17171a">
+    <g transform="translate(70,80)">
+      <rect width="300" height="120" rx="16" fill="#ffffff" stroke="#17171a" stroke-opacity="0.18"/>
+      <text x="150" y="52" text-anchor="middle" font-weight="700">Markdown 文件</text>
+      <text x="150" y="86" text-anchor="middle" font-size="16" fill="#56575c">src/content/posts/*.md</text>
+    </g>
+    <g transform="translate(70,300)">
+      <rect width="300" height="120" rx="16" fill="#ffffff" stroke="#17171a" stroke-opacity="0.18"/>
+      <text x="150" y="52" text-anchor="middle" font-weight="700">元数据</text>
+      <text x="150" y="86" text-anchor="middle" font-size="16" fill="#56575c">列表 · 分类 · 标签 · 搜索索引</text>
+    </g>
+    <g transform="translate(450,190)">
+      <rect width="300" height="120" rx="16" fill="#17171a"/>
+      <text x="150" y="52" text-anchor="middle" font-weight="700" fill="#faf9f7">构建期处理</text>
+      <text x="150" y="86" text-anchor="middle" font-size="16" fill="#a4a5aa">Front Matter · 渲染 · 高亮</text>
+    </g>
+    <g transform="translate(830,80)">
+      <rect width="300" height="120" rx="16" fill="#ffffff" stroke="#c2410c" stroke-opacity="0.5"/>
+      <text x="150" y="52" text-anchor="middle" font-weight="700">独立 HTML</text>
+      <text x="150" y="86" text-anchor="middle" font-size="16" fill="#56575c">dist/posts/&lt;slug&gt;.html</text>
+    </g>
+    <g transform="translate(830,300)">
+      <rect width="300" height="120" rx="16" fill="#ffffff" stroke="#17171a" stroke-opacity="0.18"/>
+      <text x="150" y="52" text-anchor="middle" font-weight="700">SEO 文件</text>
+      <text x="150" y="86" text-anchor="middle" font-size="16" fill="#56575c">sitemap · RSS · robots</text>
+    </g>
+  </g>
+  <g stroke="#c2410c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M370 140 H410 V230 H440"/><path d="M430 220 L442 230 L430 240"/>
+    <path d="M370 360 H410 V270 H440"/><path d="M430 260 L442 270 L430 280"/>
+    <path d="M750 230 H790 V140 H820"/><path d="M810 130 L822 140 L810 150"/>
+    <path d="M750 270 H790 V360 H820"/><path d="M810 350 L822 360 L810 370"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#151a2c"/>
+  <g stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5">
+    <line x1="600" y1="375" x2="330" y2="220"/><line x1="600" y1="375" x2="420" y2="540"/>
+    <line x1="600" y1="375" x2="860" y2="210"/><line x1="600" y1="375" x2="900" y2="500"/>
+    <line x1="600" y1="375" x2="230" y2="400"/><line x1="600" y1="375" x2="770" y2="610"/>
+    <line x1="330" y1="220" x2="230" y2="400"/><line x1="330" y1="220" x2="860" y2="210"/>
+    <line x1="420" y1="540" x2="230" y2="400"/><line x1="420" y1="540" x2="770" y2="610"/>
+    <line x1="860" y1="210" x2="1010" y2="340"/><line x1="900" y1="500" x2="1010" y2="340"/>
+    <line x1="900" y1="500" x2="770" y2="610"/>
+  </g>
+  <circle cx="600" cy="375" r="96" fill="none" stroke="#fb923c" stroke-opacity="0.4" stroke-width="1.5"/>
+  <circle cx="600" cy="375" r="50" fill="#fb923c"/>
+  <circle cx="330" cy="220" r="16" fill="#e6e8f0"/><circle cx="420" cy="540" r="12" fill="#e6e8f0"/>
+  <circle cx="860" cy="210" r="14" fill="#fb923c"/><circle cx="900" cy="500" r="18" fill="#e6e8f0"/>
+  <circle cx="230" cy="400" r="10" fill="#e6e8f0"/><circle cx="770" cy="610" r="10" fill="#fb923c"/>
+  <circle cx="1010" cy="340" r="9" fill="#e6e8f0"/>
+  <text x="80" y="668" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#8f95ab" letter-spacing="6">AI · PAIR PROGRAMMING</text></svg>

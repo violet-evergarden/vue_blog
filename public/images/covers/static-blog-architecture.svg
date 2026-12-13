@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#f1ebe1"/>
+  <g transform="translate(150,160)">
+    <rect width="250" height="330" rx="14" fill="#ffffff" stroke="#17171a" stroke-opacity="0.14"/>
+    <rect x="30" y="40" width="110" height="14" rx="7" fill="#17171a" opacity="0.75"/>
+    <rect x="30" y="86" width="190" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="112" width="170" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="138" width="190" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="180" width="190" height="62" rx="8" fill="#c2410c" opacity="0.12"/>
+    <rect x="30" y="264" width="140" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <text x="30" y="312" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="18" fill="#17171a" opacity="0.5">.md</text>
+  </g>
+  <g stroke="#17171a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.6">
+    <path d="M440 325 H520"/><path d="M510 315 L522 325 L510 335"/>
+    <path d="M680 325 H760"/><path d="M750 315 L762 325 L750 335"/>
+  </g>
+  <g transform="translate(540,250)">
+    <rect width="120" height="150" rx="18" fill="#17171a"/>
+    <text x="60" y="88" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="34" fill="#f1ebe1">&lt;/&gt;</text>
+  </g>
+  <g transform="translate(790,160)">
+    <rect width="270" height="330" rx="14" fill="#ffffff" stroke="#17171a" stroke-opacity="0.14"/>
+    <path d="M0 14 a14 14 0 0 1 14 -14 h242 a14 14 0 0 1 14 14 v30 h-270 z" fill="#17171a" opacity="0.06"/>
+    <circle cx="24" cy="30" r="5" fill="#c2410c"/><circle cx="42" cy="30" r="5" fill="#17171a" opacity="0.2"/>
+    <circle cx="60" cy="30" r="5" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="82" width="130" height="16" rx="8" fill="#17171a" opacity="0.8"/>
+    <rect x="30" y="124" width="210" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="148" width="190" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="172" width="210" height="8" rx="4" fill="#17171a" opacity="0.2"/>
+    <rect x="30" y="214" width="210" height="76" rx="8" fill="#17171a" opacity="0.05"/>
+  </g>
+  <text x="80" y="668" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#17171a" letter-spacing="6">MARKDOWN → BUILD → HTML</text></svg>

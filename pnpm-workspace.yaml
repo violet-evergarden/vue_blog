@@ -1,0 +1,8 @@
+# pnpm 配置（pnpm 11+ 会读取此文件）
+# 允许 esbuild 执行安装脚本（仅用于校验本机二进制，不执行任何项目代码）
+# tsx 的最新版本发布未满 pnpm 默认的最小发布时长，单独放行
+minimumReleaseAgeExclude:
+  - tsx@4.23.16
+
+allowBuilds:
+  esbuild: true

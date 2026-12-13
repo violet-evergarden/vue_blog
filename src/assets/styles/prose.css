@@ -1,0 +1,299 @@
+/*
+ * 文章正文排版。
+ * 正文由构建期渲染为 HTML 后通过 v-html 插入，因此这里使用普通的类选择器而非 Tailwind 工具类。
+ */
+
+@layer components {
+  .prose {
+    color: var(--fg);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  .prose p {
+    margin-block: 1.15em;
+  }
+
+  /* 标题 */
+  .prose h2,
+  .prose h3,
+  .prose h4,
+  .prose h5,
+  .prose h6 {
+    color: var(--fg);
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 6rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.6em;
+    margin-bottom: 0.8em;
+    font-size: 1.6em;
+  }
+
+  .prose h3 {
+    margin-top: 2.1em;
+    margin-bottom: 0.6em;
+    font-size: 1.3em;
+  }
+
+  .prose h4 {
+    margin-top: 1.8em;
+    margin-bottom: 0.5em;
+    font-size: 1.1em;
+  }
+
+  .prose h5,
+  .prose h6 {
+    margin-top: 1.6em;
+    margin-bottom: 0.4em;
+    font-size: 1em;
+  }
+
+  /* 标题锚点：悬停时显示 */
+  .prose .heading-anchor {
+    margin-left: 0.4em;
+    color: var(--subtle);
+    font-weight: 400;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .prose :is(h2, h3, h4, h5, h6):hover .heading-anchor,
+  .prose .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  /* 链接 */
+  .prose a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  .prose a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .prose a.external-link::after {
+    content: '↗';
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+    vertical-align: baseline;
+  }
+
+  .prose strong {
+    font-weight: 650;
+  }
+
+  /* 列表 */
+  .prose ul,
+  .prose ol {
+    margin-block: 1.15em;
+    padding-left: 1.5em;
+  }
+
+  .prose ul {
+    list-style-type: disc;
+  }
+
+  .prose ol {
+    list-style-type: decimal;
+  }
+
+  .prose li {
+    margin-block: 0.4em;
+    padding-left: 0.25em;
+  }
+
+  .prose li::marker {
+    color: var(--subtle);
+  }
+
+  .prose :is(ul, ol) :is(ul, ol) {
+    margin-block: 0.4em;
+  }
+
+  /* 引用 */
+  .prose blockquote {
+    margin-block: 1.75em;
+    padding: 0.1em 0 0.1em 1.25em;
+    border-left: 2px solid var(--accent);
+    color: var(--muted);
+  }
+
+  .prose blockquote p {
+    margin-block: 0.6em;
+  }
+
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  .prose hr {
+    margin-block: 2.75em;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* 图片：居中、圆角，点击可放大 */
+  .prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: zoom-in;
+  }
+
+  .prose .image-caption {
+    display: block;
+    margin-top: 0.65em;
+    color: var(--subtle);
+    font-size: 0.85em;
+    text-align: center;
+  }
+
+  /* 行内代码 */
+  .prose :not(pre) > code {
+    padding: 0.15em 0.4em;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background-color: var(--raised);
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+
+  /* 代码块 */
+  .prose .code-block {
+    margin-block: 1.75em;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background-color: var(--code-bg);
+  }
+
+  .code-block__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.6rem 0.45rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .code-block__lang {
+    color: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .code-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .code-copy:hover {
+    background-color: var(--raised);
+    color: var(--fg);
+  }
+
+  .code-copy.is-copied {
+    color: var(--accent);
+  }
+
+  .prose pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    tab-size: 2;
+  }
+
+  .prose pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  /* 表格：外层容器负责横向滚动 */
+  .prose .table-scroll {
+    margin-block: 1.75em;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375em;
+    line-height: 1.6;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.7em 1.1em;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose th {
+    background-color: var(--raised);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .prose tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* 键盘按键 */
+  .prose kbd {
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background-color: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+  }
+}
