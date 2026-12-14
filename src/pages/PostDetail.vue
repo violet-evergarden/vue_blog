@@ -109,40 +109,45 @@ async function copyLink(): Promise<void> {
         aria-hidden="true"
       />
 
-      <!-- 文章头部：标题区域与封面图片共用同一个 800px 容器，左右边缘严格对齐 -->
-      <header class="container-page pt-10 sm:pt-14">
-        <div class="mx-auto max-w-[50rem]">
-          <RouterLink
-            to="/posts"
-            class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft class="size-4" />
-            返回文章列表
-          </RouterLink>
-
-          <PostMeta :post="post" show-category show-updated class="mt-8" />
-
-          <h1 class="mt-4 text-[1.75rem] leading-[1.3] font-bold tracking-tight sm:text-[2.375rem]">
-            {{ post.title }}
-          </h1>
-          <p class="mt-3.5 text-base leading-[1.8] text-muted sm:text-[1.0625rem]">
-            {{ post.description }}
-          </p>
-
-          <TagList :tags="post.tags" class="mt-5" />
-
-          <div v-if="post.cover" class="mt-6 sm:mt-7">
-            <PostCover :post="post" eager rounded />
-          </div>
-        </div>
-      </header>
-
-      <!-- 正文 + 目录 -->
-      <div class="container-page mt-10 sm:mt-12">
+      <!--
+        文章头部、正文与目录共用同一套网格：
+        主内容列固定为 50rem（封面上限不变），宽屏时右侧追加 15rem 目录列。
+        这样标题、封面、正文以及正文内的所有元素都使用同一个左对齐基准。
+      -->
+      <div class="container-page pt-10 sm:pt-14">
         <div
-          class="mx-auto grid max-w-6xl gap-12 xl:grid-cols-[minmax(0,46rem)_15rem] xl:justify-center"
+          class="mx-auto grid max-w-[50rem] gap-x-12"
+          :class="toc.length > 0 ? 'xl:max-w-[68rem] xl:grid-cols-[minmax(0,50rem)_15rem]' : ''"
         >
-          <div class="min-w-0">
+          <header class="min-w-0 pb-10 sm:pb-12">
+            <RouterLink
+              to="/posts"
+              class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
+            >
+              <ArrowLeft class="size-4" />
+              返回文章列表
+            </RouterLink>
+
+            <PostMeta :post="post" show-category show-updated class="mt-8" />
+
+            <h1
+              class="mt-4 text-[1.75rem] leading-[1.3] font-bold tracking-tight sm:text-[2.375rem]"
+            >
+              {{ post.title }}
+            </h1>
+            <p class="mt-3.5 text-base leading-[1.8] text-muted sm:text-[1.0625rem]">
+              {{ post.description }}
+            </p>
+
+            <TagList :tags="post.tags" class="mt-5" />
+
+            <div v-if="post.cover" class="mt-6 sm:mt-7">
+              <PostCover :post="post" eager rounded />
+            </div>
+          </header>
+
+          <!-- 正文 + 窄屏目录；宽屏时固定在主内容列 -->
+          <div class="min-w-0 xl:col-start-1">
             <!-- 窄屏目录：折叠面板 -->
             <div
               v-if="toc.length > 0"
@@ -194,8 +199,8 @@ async function copyLink(): Promise<void> {
             </div>
           </div>
 
-          <!-- 宽屏目录：吸顶侧栏 -->
-          <aside v-if="toc.length > 0" class="hidden xl:block">
+          <!-- 宽屏目录：吸顶侧栏，从正文顶部开始，与正文保持 3rem 间距 -->
+          <aside v-if="toc.length > 0" class="hidden xl:col-start-2 xl:row-start-2 xl:block">
             <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2">
               <PostTOC :items="toc" :active-id="activeId" @navigate="navigateToHeading" />
             </div>
