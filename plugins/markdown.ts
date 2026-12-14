@@ -73,6 +73,15 @@ const LANGUAGE_LABELS: Record<string, string> = {
   zsh: 'Zsh',
 }
 
+/**
+ * highlight.js 没有内置语法的语言 → 借用的高亮语法。
+ * Vue SFC 的模板部分与 HTML/XML 结构一致，用 xml 语法高亮即可；
+ * 语言标签仍然显示 "Vue"。
+ */
+const HIGHLIGHT_ALIASES: Record<string, string> = {
+  vue: 'xml',
+}
+
 const COPY_ICON =
   '<svg class="code-copy__icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
 
@@ -182,12 +191,17 @@ function createMarkdownIt(): MarkdownIt {
     const token = tokens[idx]!
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     const lang = (info.split(/\s+/)[0] ?? '').toLowerCase()
-    const known = lang !== '' && hljs.getLanguage(lang) !== undefined
+    // 未注册的语言使用普通代码样式；Vue 等语言先映射到等价语法再高亮
+    const highlightLang = HIGHLIGHT_ALIASES[lang] ?? lang
+    const known = highlightLang !== '' && hljs.getLanguage(highlightLang) !== undefined
 
     let code = md.utils.escapeHtml(token.content)
     if (known) {
       try {
-        code = hljs.highlight(token.content, { language: lang, ignoreIllegals: true }).value
+        code = hljs.highlight(token.content, {
+          language: highlightLang,
+          ignoreIllegals: true,
+        }).value
       } catch {
         // 高亮失败时退回到纯文本
       }
@@ -198,15 +212,17 @@ function createMarkdownIt(): MarkdownIt {
       '<div class="code-block">',
       '<div class="code-block__head">',
       `<span class="code-block__lang">${md.utils.escapeHtml(label)}</span>`,
-      `<button class="code-copy" type="button" data-copy-code aria-label="复制代码">${COPY_ICON}<span class="code-copy__text">复制</span></button>`,
+      `<button class="code-copy" type="button" data-copy-code aria-label="复制代码">${COPY_ICON}<span class="code-copy__text" aria-live="polite">复制</span></button>`,
       '</div>',
       `<pre class="hljs"><code class="language-${md.utils.escapeHtml(lang || 'text')}">${code}</code></pre>`,
       '</div>\n',
     ].join('')
   }
 
-  // 表格：外层包裹可横向滚动的容器
-  md.renderer.rules.table_open = () => '<div class="table-scroll"><table>'
+  // 表格：外层包裹可横向滚动的容器。
+  // tabindex 让键盘用户也能滚动超宽表格；role="region" 便于读屏软件识别。
+  md.renderer.rules.table_open = () =>
+    '<div class="table-scroll" role="region" aria-label="表格" tabindex="0"><table>'
   md.renderer.rules.table_close = () => '</table></div>\n'
 
   // 链接：站外链接在新标签页安全打开

@@ -9,6 +9,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const isMounted = useMounted()
 const closeButton = ref<HTMLButtonElement | null>(null)
+const imageFailed = ref(false)
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') emit('close')
@@ -17,6 +18,7 @@ function onKeydown(event: KeyboardEvent): void {
 watch(
   () => props.src,
   async (src) => {
+    imageFailed.value = false
     if (src) {
       // 打开时锁定页面滚动，并把焦点移到关闭按钮
       document.body.style.overflow = 'hidden'
@@ -60,11 +62,14 @@ onBeforeUnmount(() => {
         </button>
 
         <img
+          v-if="!imageFailed"
           :src="src"
           :alt="alt"
           class="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
           @click.stop
+          @error="imageFailed = true"
         />
+        <p v-else class="rounded-xl bg-white/10 px-5 py-4 text-sm text-white/80">图片加载失败</p>
       </div>
     </Transition>
   </Teleport>
