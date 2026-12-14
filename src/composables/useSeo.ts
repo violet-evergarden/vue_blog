@@ -33,6 +33,8 @@ interface SeoData {
   title: string
   metas: SeoMeta[]
   canonical: string
+  /** RSS 订阅地址 */
+  feed: string
   jsonLd: Array<Record<string, unknown>>
 }
 
@@ -87,7 +89,11 @@ function buildSeoData(options: SeoOptions): SeoData {
       : [options.jsonLd]
     : []
 
-  return { title, metas, canonical, jsonLd }
+  // RSS 订阅链接由这里生成（而不是写在 index.html 里），
+  // 这样预渲染出的地址会带上部署前缀，客户端导航时也能保持正确
+  const feed = absoluteUrl('/rss.xml')
+
+  return { title, metas, canonical, feed, jsonLd }
 }
 
 function escapeHtml(value: string): string {
@@ -106,6 +112,7 @@ function renderHead(data: SeoData): string {
       (meta) => `<meta ${meta.attr}="${meta.key}" content="${escapeHtml(meta.content)}">`,
     ),
     `<link rel="canonical" href="${escapeHtml(data.canonical)}">`,
+    `<link rel="alternate" type="application/rss+xml" title="RSS 订阅" href="${escapeHtml(data.feed)}">`,
   ]
 
   if (data.jsonLd.length > 0) {
@@ -149,6 +156,18 @@ function applyToDom(data: SeoData): void {
     document.head.appendChild(canonical)
   }
   canonical.setAttribute('href', data.canonical)
+
+  let feed = document.head.querySelector<HTMLLinkElement>(
+    'link[rel="alternate"][type="application/rss+xml"]',
+  )
+  if (!feed) {
+    feed = document.createElement('link')
+    feed.setAttribute('rel', 'alternate')
+    feed.setAttribute('type', 'application/rss+xml')
+    feed.setAttribute('title', 'RSS 订阅')
+    document.head.appendChild(feed)
+  }
+  feed.setAttribute('href', data.feed)
 
   let script = document.head.querySelector<HTMLScriptElement>('script[type="application/ld+json"]')
   if (data.jsonLd.length > 0) {

@@ -36,18 +36,23 @@ function isContentFile(filePath: string): boolean {
   return !relative.startsWith('..') && !path.isAbsolute(relative) && relative.endsWith('.md')
 }
 
-function compileMarkdown(filePath: string, siteHost: string | undefined, isBuild: boolean): string {
+function compileMarkdown(
+  filePath: string,
+  siteHost: string | undefined,
+  base: string,
+  isBuild: boolean,
+): string {
   let module: MarkdownModule
 
   if (filePath === ABOUT_FILE) {
     const { meta, body } = readAbout()
-    const { html, toc } = renderMarkdown(body, { siteHost })
+    const { html, toc } = renderMarkdown(body, { siteHost, base })
     module = { meta, html, toc }
   } else {
     const { meta, body } = readPost(filePath)
     // 草稿不进入正式构建：既不出现在文章列表中，也不生成包含正文的 chunk
     if (isBuild && meta.draft) return 'export default null'
-    const { html, toc } = renderMarkdown(body, { siteHost })
+    const { html, toc } = renderMarkdown(body, { siteHost, base })
     module = { meta, html, toc }
   }
 
@@ -57,6 +62,7 @@ function compileMarkdown(filePath: string, siteHost: string | undefined, isBuild
 export function blogContent(): Plugin {
   let isBuild = false
   let siteHost: string | undefined
+  let base = '/'
 
   return {
     name: 'blog-content',
@@ -65,6 +71,7 @@ export function blogContent(): Plugin {
 
     configResolved(config) {
       isBuild = config.command === 'build'
+      base = config.base
       const env = loadEnv(config.mode, config.root, 'VITE_')
       const siteUrl = env.VITE_SITE_URL
       try {
@@ -97,7 +104,7 @@ export function blogContent(): Plugin {
 
       const filePath = id.split('?')[0] ?? ''
       if (isContentFile(filePath)) {
-        return compileMarkdown(filePath, siteHost, isBuild)
+        return compileMarkdown(filePath, siteHost, base, isBuild)
       }
       return null
     },

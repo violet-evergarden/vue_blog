@@ -17,8 +17,8 @@ export const siteConfig = {
 
   author: {
     name: 'Jax',
-    /** 头像图片（放在 public 目录下） */
-    avatar: '/images/avatar.svg',
+    /** 头像图片（放在 public 目录下；带上部署前缀，适配 GitHub Pages 子路径） */
+    avatar: `${import.meta.env.BASE_URL}images/avatar.svg`,
     /** 首页 Hero 主标题 */
     headline: '记录技术、创造与思考',
     /** 首页 Hero 简介 */

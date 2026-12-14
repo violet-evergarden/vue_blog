@@ -5,6 +5,7 @@ import { Github, Mail, MapPin, Rss } from 'lucide-vue-next'
 import about from '@/content/about.md'
 import { useSeo } from '@/composables/useSeo'
 import { siteConfig } from '@/config/site'
+import { withBase } from '@/utils/format'
 
 useSeo({
   title: about.meta.title,
@@ -55,7 +56,7 @@ useSeo({
             </li>
             <li>
               <a
-                href="/rss.xml"
+                :href="withBase('/rss.xml')"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-2 transition-colors hover:text-fg"

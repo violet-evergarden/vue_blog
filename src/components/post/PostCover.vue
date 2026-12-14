@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PostMeta } from '@/types/post'
+import { withBase } from '@/utils/format'
 
 const props = withDefaults(defineProps<{ post: PostMeta; eager?: boolean; rounded?: boolean }>(), {
   eager: false,
@@ -16,10 +17,10 @@ const variant = computed(() => {
 </script>
 
 <template>
-  <div class="post-card__cover" :class="rounded ? 'rounded-2xl border border-line' : ''">
+  <div class="post-card__cover" :class="rounded ? 'rounded-[12px] border border-line' : ''">
     <img
       v-if="post.cover"
-      :src="post.cover"
+      :src="withBase(post.cover)"
       :alt="post.title"
       width="1200"
       height="750"

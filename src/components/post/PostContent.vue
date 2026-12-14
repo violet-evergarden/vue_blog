@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { stripBase } from '@/utils/format'
 
 defineProps<{ html: string }>()
 
@@ -71,10 +72,11 @@ async function onClick(event: MouseEvent): Promise<void> {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
   const href = link.getAttribute('href') ?? ''
-  // 站内链接（/posts/xxx）使用前端路由，避免整页刷新；锚点链接保持浏览器默认行为
+  // 站内链接使用前端路由，避免整页刷新；锚点链接保持浏览器默认行为。
+  // href 带有部署前缀（如 /vue_blog/posts/xxx），跳转前需要去掉前缀
   if (href.startsWith('/') && !href.startsWith('//')) {
     event.preventDefault()
-    await router.push(href)
+    await router.push(stripBase(href))
   }
 }
 </script>

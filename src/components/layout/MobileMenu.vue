@@ -3,6 +3,7 @@ import { ArrowUpRight, Github, Mail, Rss } from 'lucide-vue-next'
 import { watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { siteConfig } from '@/config/site'
+import { withBase } from '@/utils/format'
 import { useUiStore } from '@/stores/ui'
 
 const route = useRoute()
@@ -58,7 +59,7 @@ function isActive(to: string): boolean {
             邮箱
           </a>
           <a
-            href="/rss.xml"
+            :href="withBase('/rss.xml')"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 transition-colors hover:text-fg"

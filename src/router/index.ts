@@ -57,7 +57,11 @@ const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
 
 export function createAppRouter(ssr = false) {
   const router = createRouter({
-    history: ssr ? createMemoryHistory() : createWebHistory(),
+    // base 来自 Vite 配置（GitHub Pages 子路径为 /vue_blog/）。
+    // 预渲染使用的 memory history 同样要传入 base，否则 SSR 输出的链接不带部署前缀。
+    history: ssr
+      ? createMemoryHistory(import.meta.env.BASE_URL)
+      : createWebHistory(import.meta.env.BASE_URL),
     routes,
     scrollBehavior,
   })

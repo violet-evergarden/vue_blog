@@ -5,7 +5,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useMounted } from '@/composables/useMounted'
 import { useUiStore } from '@/stores/ui'
 import type { SearchDocument, SearchResult } from '@/types/search'
-import { formatDotDate, postPath } from '@/utils/format'
+import { formatDotDate, postPath, withBase } from '@/utils/format'
 import { searchPosts, splitKeywords } from '@/utils/search'
 import HighlightText from './HighlightText.vue'
 
@@ -45,7 +45,7 @@ async function loadIndex(): Promise<void> {
   if (status.value === 'loading' || status.value === 'ready') return
   status.value = 'loading'
   try {
-    const response = await fetch('/search-index.json')
+    const response = await fetch(withBase('/search-index.json'))
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     documents.value = (await response.json()) as SearchDocument[]
     status.value = 'ready'

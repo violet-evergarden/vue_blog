@@ -109,9 +109,9 @@ async function copyLink(): Promise<void> {
         aria-hidden="true"
       />
 
-      <!-- 文章头部 -->
+      <!-- 文章头部：标题区域与封面图片共用同一个 800px 容器，左右边缘严格对齐 -->
       <header class="container-page pt-10 sm:pt-14">
-        <div class="mx-auto max-w-3xl">
+        <div class="mx-auto max-w-[50rem]">
           <RouterLink
             to="/posts"
             class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
@@ -122,18 +122,18 @@ async function copyLink(): Promise<void> {
 
           <PostMeta :post="post" show-category show-updated class="mt-8" />
 
-          <h1
-            class="mt-4 text-3xl leading-[1.2] font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem]"
-          >
+          <h1 class="mt-4 text-[1.75rem] leading-[1.3] font-bold tracking-tight sm:text-[2.375rem]">
             {{ post.title }}
           </h1>
-          <p class="mt-4 text-lg leading-relaxed text-muted">{{ post.description }}</p>
+          <p class="mt-3.5 text-base leading-[1.8] text-muted sm:text-[1.0625rem]">
+            {{ post.description }}
+          </p>
 
-          <TagList :tags="post.tags" class="mt-6" />
-        </div>
+          <TagList :tags="post.tags" class="mt-5" />
 
-        <div v-if="post.cover" class="mx-auto mt-10 max-w-5xl">
-          <PostCover :post="post" eager rounded />
+          <div v-if="post.cover" class="mt-6 sm:mt-7">
+            <PostCover :post="post" eager rounded />
+          </div>
         </div>
       </header>
 

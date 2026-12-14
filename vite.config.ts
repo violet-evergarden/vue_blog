@@ -7,6 +7,10 @@ import { fontPreload } from './plugins/font-preload.ts'
 import { preview404 } from './plugins/preview-404.ts'
 
 export default defineConfig(({ isSsrBuild }) => ({
+  // GitHub Pages 项目站点部署在 /vue_blog/ 子路径下。
+  // 如果改为根域名部署（例如 Vercel），把这里改回 '/' 即可。
+  base: '/vue_blog/',
+
   plugins: [blogContent(), vue(), tailwindcss(), fontPreload(), preview404()],
 
   resolve: {

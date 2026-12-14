@@ -17,6 +17,8 @@ import type { TocItem } from '../src/types/post'
 export interface RenderOptions {
   /** 站点自身的域名；与该域名不同的 http(s) 链接会标记为外部链接 */
   siteHost?: string
+  /** 部署前缀（Vite 的 base），用于站内绝对路径；默认 '/' */
+  base?: string
 }
 
 export interface RenderResult {
@@ -30,6 +32,7 @@ interface RenderEnv extends Env {
   toc: TocItem[]
   slugCounts: Map<string, number>
   siteHost?: string
+  base: string
 }
 
 /** 代码块左上角显示的语言名称 */
@@ -83,6 +86,15 @@ export function slugifyHeading(text: string): string {
     .replace(/-{2,}/g, '-')
     .replace(/^-+|-+$/g, '')
   return slug || 'section'
+}
+
+/**
+ * 为站内绝对路径补上部署前缀（GitHub Pages 子路径等）。
+ * 外部链接、协议相对链接（//）和相对路径保持不变。
+ */
+function withBase(url: string, base: string): string {
+  if (base === '/' || !url.startsWith('/') || url.startsWith('//')) return url
+  return base + url.slice(1)
 }
 
 /** 提取 inline token 中的纯文本（忽略 HTML 标签） */
@@ -203,7 +215,7 @@ function createMarkdownIt(): MarkdownIt {
     ((tokens, idx, options, _env, self: Renderer) => self.renderToken(tokens, idx, options))
 
   md.renderer.rules.link_open = (tokens, idx, options, env, self: Renderer) => {
-    const { siteHost } = env as RenderEnv
+    const { siteHost, base } = env as RenderEnv
     const token = tokens[idx]!
     const href = String(token.attrGet('href') ?? '')
     if (/^https?:\/\//i.test(href)) {
@@ -219,13 +231,19 @@ function createMarkdownIt(): MarkdownIt {
         token.attrSet('rel', 'noopener noreferrer')
         token.attrJoin('class', 'external-link')
       }
+    } else {
+      // 站内绝对路径（/posts/xxx、/rss.xml）补上部署前缀
+      token.attrSet('href', withBase(href, base))
     }
     return defaultLinkOpen(tokens, idx, options, env, self)
   }
 
   // 图片：懒加载 + 支持点击放大；title 作为图片说明
-  md.renderer.rules.image = (tokens, idx, options, _env, self: Renderer) => {
+  md.renderer.rules.image = (tokens, idx, options, env, self: Renderer) => {
+    const { base } = env as RenderEnv
     const token = tokens[idx]!
+    const src = token.attrGet('src')
+    if (typeof src === 'string') token.attrSet('src', withBase(src, base))
     token.attrSet('loading', 'lazy')
     token.attrSet('decoding', 'async')
     token.attrJoin('class', 'zoomable')
@@ -258,7 +276,12 @@ function stripLeadingTitle(source: string): string {
 /** 将 Markdown 渲染为 HTML，同时返回目录与纯文本 */
 export function renderMarkdown(source: string, options: RenderOptions = {}): RenderResult {
   const md = getMarkdownIt()
-  const env: RenderEnv = { toc: [], slugCounts: new Map(), siteHost: options.siteHost }
+  const env: RenderEnv = {
+    toc: [],
+    slugCounts: new Map(),
+    siteHost: options.siteHost,
+    base: options.base ?? '/',
+  }
   const tokens = md.parse(stripLeadingTitle(source), env)
   const html = md.renderer.render(tokens, md.options, env)
 

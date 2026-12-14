@@ -1,5 +1,23 @@
 import { siteConfig } from '@/config/site'
 
+/** 部署前缀，来自 Vite 的 base 配置：根路径部署为 /，GitHub Pages 子路径为 /vue_blog/ */
+const BASE = import.meta.env.BASE_URL
+
+/**
+ * 为站内绝对路径补上部署前缀（图片、RSS、搜索索引等静态资源需要）。
+ * 外部链接、协议相对链接（//）和相对路径保持不变。
+ */
+export function withBase(path: string): string {
+  if (!path.startsWith('/') || path.startsWith('//')) return path
+  return BASE === '/' ? path : BASE + path.slice(1)
+}
+
+/** 去掉部署前缀，得到路由可以识别的站内路径 */
+export function stripBase(path: string): string {
+  if (BASE !== '/' && path.startsWith(BASE)) return path.slice(BASE.length - 1) || '/'
+  return path
+}
+
 /** 2026-12-13 → 2026 年 12 月 13 日 */
 export function formatDate(date: string): string {
   const [year, month, day] = date.split('-')

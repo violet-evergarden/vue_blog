@@ -108,7 +108,11 @@ function buildRss(site: SiteInfo, posts: Array<{ meta: PostMeta; body: string }>
 
   const items = posts.slice(0, 50).map(({ meta, body }) => {
     const url = `${site.url}/posts/${meta.slug}`
-    const content = renderMarkdown(body, { siteHost }).html.replace(/]]>/g, ']]]]><![CDATA[>')
+    // RSS 阅读器不在站点上下文中，正文里的站内路径需要写成绝对地址
+    const content = renderMarkdown(body, { siteHost, base: `${site.url}/` }).html.replace(
+      /]]>/g,
+      ']]]]><![CDATA[>',
+    )
     const categories = [meta.category, ...meta.tags]
       .map((name) => `      <category>${escapeXml(name)}</category>`)
       .join('\n')

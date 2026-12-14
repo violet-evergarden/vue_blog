@@ -2,6 +2,7 @@
 import { Github, Mail, Rss } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { siteConfig } from '@/config/site'
+import { withBase } from '@/utils/format'
 
 const currentYear = new Date().getFullYear()
 const copyright = computed(() =>
@@ -41,7 +42,7 @@ const copyright = computed(() =>
           </li>
           <li>
             <a
-              href="/rss.xml"
+              :href="withBase('/rss.xml')"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1.5 transition-colors hover:text-fg"

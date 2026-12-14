@@ -8,6 +8,7 @@ import PostCard from '@/components/post/PostCard.vue'
 import PostList from '@/components/post/PostList.vue'
 import { useSeo } from '@/composables/useSeo'
 import { siteConfig } from '@/config/site'
+import { withBase } from '@/utils/format'
 import { categories, getFeaturedPosts, posts, tags } from '@/utils/posts'
 import { buildHomeJsonLd } from '@/utils/structured-data'
 
@@ -169,7 +170,7 @@ const tagNames = computed(() => tags.map((tag) => tag.name))
             <p class="mt-1.5 text-sm leading-relaxed text-muted">
               通过 RSS 阅读器订阅，第一时间获取新文章。
             </p>
-            <BaseButton href="/rss.xml" variant="secondary" size="sm" class="mt-4">
+            <BaseButton :href="withBase('/rss.xml')" variant="secondary" size="sm" class="mt-4">
               <Rss class="size-3.5" />
               RSS 订阅
             </BaseButton>
