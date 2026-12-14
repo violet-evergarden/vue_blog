@@ -1,8 +1,9 @@
 import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import type { TocItem } from '@/types/post'
+import { HEADING_OFFSET } from './useScroll'
 
 /** 判断标题是否到达"当前阅读位置"时使用的偏移量（吸顶导航高度 + 留白） */
-const ACTIVE_OFFSET = 120
+const ACTIVE_OFFSET = HEADING_OFFSET + 16
 
 /**
  * 目录滚动高亮：根据滚动位置计算当前正在阅读的标题。

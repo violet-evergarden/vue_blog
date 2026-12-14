@@ -23,7 +23,9 @@
     margin-block: 1.15em;
   }
 
-  /* 标题 */
+  /* 标题。锚点定位统一由 html 的 scroll-padding-top 预留导航栏高度；
+     这里不能再设置 scroll-margin-top，否则原生锚点跳转会叠加两次偏移。 */
+  .prose h1,
   .prose h2,
   .prose h3,
   .prose h4,
@@ -33,7 +35,12 @@
     font-weight: 650;
     line-height: 1.35;
     letter-spacing: -0.01em;
-    scroll-margin-top: 6rem;
+  }
+
+  .prose h1 {
+    margin-top: 2.4em;
+    margin-bottom: 0.8em;
+    font-size: 1.9em;
   }
 
   .prose h2 {
@@ -131,11 +138,13 @@
     margin-block: 0.4em;
   }
 
-  /* 引用 */
+  /* 引用：独立底色 + 左侧强调线 */
   .prose blockquote {
     margin-block: 1.75em;
-    padding: 0.1em 0 0.1em 1.25em;
-    border-left: 2px solid var(--accent);
+    padding: 1em 1.25em;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    background-color: var(--accent-soft);
     color: var(--muted);
   }
 
@@ -165,6 +174,7 @@
     margin-inline: auto;
     border: 1px solid var(--line);
     border-radius: 12px;
+    background-color: var(--raised);
     cursor: zoom-in;
   }
 
@@ -174,6 +184,24 @@
     color: var(--subtle);
     font-size: 0.85em;
     text-align: center;
+  }
+
+  /* 图片加载失败时的占位块 */
+  .prose .image-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 9rem;
+    margin-inline: auto;
+    padding: 1.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background-color: var(--raised);
+    color: var(--subtle);
+    font-size: 0.9em;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* 行内代码 */
@@ -235,6 +263,14 @@
     color: var(--accent);
   }
 
+  .code-copy.is-error {
+    color: #b91c1c;
+  }
+
+  .dark .code-copy.is-error {
+    color: #fca5a5;
+  }
+
   .prose pre {
     margin: 0;
     padding: 1rem 1.25rem;
@@ -253,27 +289,40 @@
     overflow-wrap: normal;
   }
 
-  /* 表格：外层容器负责横向滚动 */
+  /* 表格：外层容器负责横向滚动，表格本身保持可读的最小宽度 */
   .prose .table-scroll {
+    max-width: 100%;
     margin-block: 1.75em;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--line);
     border-radius: 12px;
   }
 
   .prose table {
     width: 100%;
+    min-width: 34rem;
     border-collapse: collapse;
     font-size: 0.9375em;
     line-height: 1.6;
   }
 
+  /* 桌面端表格跟随正文宽度；窄屏下保持可读的列宽，超出部分横向滚动 */
+  @media (min-width: 640px) {
+    .prose table {
+      min-width: 0;
+    }
+  }
+
   .prose th,
   .prose td {
+    min-width: 6.5em;
     padding: 0.7em 1.1em;
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
+    overflow-wrap: break-word;
   }
 
   .prose th {

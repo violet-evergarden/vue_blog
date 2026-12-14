@@ -4,7 +4,7 @@
 -->
 <!-- eslint-disable vue/no-v-html -->
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { stripBase } from '@/utils/format'
 
@@ -21,31 +21,86 @@ async function copyText(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
+    // Clipboard API 不可用（非 HTTPS、权限被拒）或写入失败时退回旧接口
     const textarea = document.createElement('textarea')
     textarea.value = text
     textarea.setAttribute('readonly', '')
     textarea.style.position = 'fixed'
     textarea.style.opacity = '0'
     document.body.appendChild(textarea)
-    textarea.select()
-    const copied = document.execCommand('copy')
-    textarea.remove()
-    return copied
+    try {
+      textarea.select()
+      return document.execCommand('copy')
+    } catch {
+      return false
+    } finally {
+      textarea.remove()
+    }
   }
 }
 
-async function copyCode(button: HTMLButtonElement): Promise<void> {
-  const code = button.closest('.code-block')?.querySelector('pre code')?.textContent ?? ''
-  if (!(await copyText(code))) return
+/** 每个复制按钮的提示复位定时器，避免连续点击时状态错乱 */
+const copyTimers = new WeakMap<HTMLButtonElement, number>()
 
-  const label = button.querySelector('.code-copy__text')
-  button.classList.add('is-copied')
-  if (label) label.textContent = '已复制'
-  window.setTimeout(() => {
-    button.classList.remove('is-copied')
-    if (label) label.textContent = '复制'
-  }, 2000)
+function showCopyState(button: HTMLButtonElement, state: 'copied' | 'error'): void {
+  const label = button.querySelector<HTMLElement>('.code-copy__text')
+  const resetTimer = copyTimers.get(button)
+  if (resetTimer !== undefined) window.clearTimeout(resetTimer)
+
+  button.classList.toggle('is-copied', state === 'copied')
+  button.classList.toggle('is-error', state === 'error')
+  if (label) label.textContent = state === 'copied' ? '已复制' : '复制失败'
+
+  copyTimers.set(
+    button,
+    window.setTimeout(() => {
+      button.classList.remove('is-copied', 'is-error')
+      if (label) label.textContent = '复制'
+      copyTimers.delete(button)
+    }, 2000),
+  )
 }
+
+async function copyCode(button: HTMLButtonElement): Promise<void> {
+  // 只取代码正文：语言标签和按钮文案都在 pre 之外
+  const code = button.closest('.code-block')?.querySelector('pre code')?.textContent ?? ''
+  showCopyState(button, (await copyText(code)) ? 'copied' : 'error')
+}
+
+/**
+ * 图片加载失败时替换为占位块。
+ * 使用捕获阶段监听：error 事件不会冒泡，但会在捕获阶段经过容器。
+ */
+function applyImageFallback(image: HTMLImageElement): void {
+  if (image.dataset.fallbackApplied === 'true') return
+  image.dataset.fallbackApplied = 'true'
+
+  const alt = image.alt.trim()
+  const fallback = document.createElement('span')
+  fallback.className = 'image-fallback'
+  fallback.setAttribute('role', 'img')
+  fallback.setAttribute('aria-label', alt ? `图片加载失败：${alt}` : '图片加载失败')
+  fallback.textContent = alt ? `图片加载失败：${alt}` : '图片加载失败'
+  image.replaceWith(fallback)
+}
+
+function onImageError(event: Event): void {
+  if (event.target instanceof HTMLImageElement) applyImageFallback(event.target)
+}
+
+onMounted(() => {
+  const element = root.value
+  if (!element) return
+  element.addEventListener('error', onImageError, true)
+  // 水合完成前已经加载失败的图片不会再触发 error 事件，主动检查一次
+  for (const image of element.querySelectorAll('img')) {
+    if (image.complete && image.naturalWidth === 0) applyImageFallback(image)
+  }
+})
+
+onBeforeUnmount(() => {
+  root.value?.removeEventListener('error', onImageError, true)
+})
 
 /**
  * 正文是静态 HTML，内部交互统一通过事件委托处理：

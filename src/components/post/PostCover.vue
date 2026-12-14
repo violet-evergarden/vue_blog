@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { PostMeta } from '@/types/post'
 import { withBase } from '@/utils/format'
 
@@ -8,18 +8,26 @@ const props = withDefaults(defineProps<{ post: PostMeta; eager?: boolean; rounde
   rounded: false,
 })
 
-/** 没有封面时使用按 slug 决定的渐变底色，保证同类文章风格稳定 */
+/** 没有封面或封面加载失败时使用按 slug 决定的渐变底色，保证同类文章风格稳定 */
 const variant = computed(() => {
   let hash = 0
   for (const char of props.post.slug) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return hash % 4
 })
+
+const imageFailed = ref(false)
+watch(
+  () => props.post.cover,
+  () => {
+    imageFailed.value = false
+  },
+)
 </script>
 
 <template>
   <div class="post-card__cover" :class="rounded ? 'rounded-[12px] border border-line' : ''">
     <img
-      v-if="post.cover"
+      v-if="post.cover && !imageFailed"
       :src="withBase(post.cover)"
       :alt="post.title"
       width="1200"
@@ -27,6 +35,7 @@ const variant = computed(() => {
       :loading="eager ? 'eager' : 'lazy'"
       :fetchpriority="eager ? 'high' : undefined"
       decoding="async"
+      @error="imageFailed = true"
     />
     <div
       v-else
