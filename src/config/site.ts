@@ -8,7 +8,7 @@ export const siteConfig = {
   /** 站点名称，用于导航栏、标题后缀 */
   name: 'Jax',
   /** 首页标题（完整标题，不再追加站点名） */
-  title: 'Jax · 记录技术、创造与思考',
+  title: '记录技术、创造与思考',
   /** 站点简介，用于首页 SEO description */
   description: '分享技术实践、独立开发、AI、编程以及日常思考。',
   /** 站点正式域名，由环境变量 VITE_SITE_URL 提供 */
