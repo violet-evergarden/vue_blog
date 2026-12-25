@@ -617,6 +617,8 @@ body {
 }
 
 #__next main .gsc-social-reaction-summary-item {
+  align-items: center;
+  justify-content: center;
   height: 24px;
   padding: 0 0.5rem;
   border-color: transparent;
@@ -655,8 +657,16 @@ body {
 }
 
 #__next main .gsc-direct-reaction-button-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 0.875rem;
   height: 0.875rem;
+  line-height: 1;
+}
+
+#__next main .gsc-social-reaction-summary-item.gsc-reactions-button {
+  padding: 0;
 }
 
 #__next main .gsc-reactions-button {
@@ -688,7 +698,11 @@ body {
 }
 
 #__next main .gsc-emoji-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 6px;
+  line-height: 1;
 }
 
 /* ---------- 加载与分页 ---------- */

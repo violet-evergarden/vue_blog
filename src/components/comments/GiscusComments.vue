@@ -25,7 +25,7 @@ const LOAD_TIMEOUT = 20_000
  * GitHub Pages 对静态资源返回 cache-control: max-age=600，
  * 通过查询参数变化绕开浏览器/iframe 里的旧主题缓存。
  */
-const GISCUS_THEME_REVISION = '2'
+const GISCUS_THEME_REVISION = '3'
 
 const theme = useThemeStore()
 const route = useRoute()
