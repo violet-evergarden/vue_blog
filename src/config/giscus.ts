@@ -1,9 +1,10 @@
 /**
  * Giscus 评论系统配置。
  *
- * 四项配置来自环境变量（Vite 只把 VITE_ 前缀的变量暴露给客户端），
+ * 四项配置来自环境变量（Vite 只把 VITE_ 前缀的变量暴露给客户端）：
+ * 本地写在 .env（已被 .gitignore 忽略），线上通过 GitHub Actions Variables 注入。
  * 可在 https://giscus.app/zh-CN 选择仓库与 Discussion 分类后获取。
- * 任一项缺失时不会加载 Giscus，页面会显示配置提示。
+ * 任一项为空时不会加载 Giscus，页面会显示配置提示。
  */
 export interface GiscusConfig {
   /** GitHub 仓库，格式 owner/repo */

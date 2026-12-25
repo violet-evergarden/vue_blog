@@ -177,16 +177,16 @@ draft: false
    | `GISCUS_CATEGORY`    | `VITE_GISCUS_CATEGORY`    | Discussion 分类名称           |
    | `GISCUS_CATEGORY_ID` | `VITE_GISCUS_CATEGORY_ID` | 分类 ID（`data-category-id`） |
 
-> Vite 只会把 `VITE_` 前缀的环境变量暴露给客户端，因此环境变量名带有 `VITE_` 前缀；四项缺一不可。
+> Vite 只会把 `VITE_` 前缀的环境变量暴露给客户端，因此环境变量名带有 `VITE_` 前缀。
 > 这些值都是公开配置，不需要也不能填写 GitHub Token 或 OAuth Secret。
 
 ### 2. 本地开发
 
-在 `.env` 中填写四项配置（参考 `.env.example`），重启 `pnpm dev` 即可。未配置时文章详情页不会加载 Giscus，而是显示配置提示。
+在 `.env` 中填写四项配置（参考 `.env.example`；`.env` 已被 `.gitignore` 忽略，不会提交），重启 `pnpm dev` 即可。未配置时文章详情页不会加载 Giscus，而是显示配置提示。
 
 ### 3. GitHub Pages 部署
 
-`.github/workflows/deploy.yml` 已经把仓库的 Actions Variables 映射到构建环境。在 GitHub 仓库 **Settings → Secrets and variables → Actions → Variables** 中新建四个同名变量（`VITE_GISCUS_REPO`、`VITE_GISCUS_REPO_ID`、`VITE_GISCUS_CATEGORY`、`VITE_GISCUS_CATEGORY_ID`），重新运行部署工作流即可。
+本地 `.env` 不会进入仓库，线上构建需要通过 Actions Variables 提供配置。在 GitHub 仓库 **Settings → Secrets and variables → Actions → Variables** 中新建四个同名变量（`VITE_GISCUS_REPO`、`VITE_GISCUS_REPO_ID`、`VITE_GISCUS_CATEGORY`、`VITE_GISCUS_CATEGORY_ID`），`.github/workflows/deploy.yml` 已将它们映射到构建环境，重新运行部署工作流即可。
 
 ### 4. 行为说明
 
