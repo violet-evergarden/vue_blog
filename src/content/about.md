@@ -46,7 +46,7 @@ description: '关于我：技术方向、使用的技术栈、正在关注的问
 
 ## 联系方式
 
-- GitHub：[github.com/your-name](https://github.com/your-name)
+- GitHub：[github.com/violet-evergarden](https://github.com/violet-evergarden)
 - 邮箱：[hello@example.com](mailto:hello@example.com)
 - RSS：[订阅更新](/rss.xml)
 

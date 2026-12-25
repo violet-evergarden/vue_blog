@@ -39,7 +39,8 @@ pnpm preview      # 预览构建产物 http://localhost:4173
 
 ```text
 .
-├── .github/workflows/ci.yml     # GitHub Actions：类型检查、代码规范、构建
+├── .github/workflows/ci.yml     # 类型检查、代码规范、格式检查、构建
+├── .github/workflows/deploy.yml # 推送到 master 后构建并发布到 GitHub Pages
 ├── public/                      # 静态资源（原样复制到 dist）
 │   ├── images/                  # 头像、封面图、文章配图、分享图
 │   ├── favicon.svg / favicon.ico
@@ -101,18 +102,19 @@ draft: false
 这里是文章正文。
 ```
 
-| 字段          | 必填 | 说明                                                                        |
-| ------------- | ---- | --------------------------------------------------------------------------- |
-| `title`       | 是   | 文章标题                                                                    |
-| `date`        | 是   | 发布日期，格式 `YYYY-MM-DD`                                                 |
-| `slug`        | 否   | 文章 URL 标识，默认取文件名；只能包含字母、数字、连字符、下划线，且不能重复 |
-| `description` | 否   | 摘要，同时用作详情页副标题和 SEO description；省略时自动截取正文开头        |
-| `updated`     | 否   | 更新日期，格式同上                                                          |
-| `category`    | 否   | 分类，默认"未分类"                                                          |
-| `tags`        | 否   | 标签列表                                                                    |
-| `cover`       | 否   | 封面图片路径（相对于 `public/`）；省略时使用按文章生成的渐变底色            |
-| `featured`    | 否   | 是否为精选文章（首页展示），默认 `false`                                    |
-| `draft`       | 否   | 是否为草稿，默认 `false`                                                    |
+| 字段          | 必填 | 说明                                                                                                         |
+| ------------- | ---- | ------------------------------------------------------------------------------------------------------------ |
+| `title`       | 是   | 文章标题                                                                                                     |
+| `date`        | 是   | 发布日期，格式 `YYYY-MM-DD`                                                                                  |
+| `slug`        | 否   | 文章 URL 标识，默认取文件名；只能包含字母、数字、连字符、下划线，且不能重复                                  |
+| `description` | 否   | 摘要，同时用作详情页副标题和 SEO description；省略时自动截取正文开头                                         |
+| `updated`     | 否   | 更新日期，格式同上                                                                                           |
+| `category`    | 否   | 分类，默认"未分类"                                                                                           |
+| `tags`        | 否   | 标签列表                                                                                                     |
+| `cover`       | 否   | 封面图片路径（相对于 `public/`）；省略时使用按文章生成的渐变底色                                             |
+| `ogImage`     | 否   | 社交分享图（建议 1200×630 的 png/jpg/webp）；省略时仅在 `cover` 为位图时使用 `cover`，否则使用站点默认分享图 |
+| `featured`    | 否   | 是否为精选文章（首页展示），默认 `false`                                                                     |
+| `draft`       | 否   | 是否为草稿，默认 `false`                                                                                     |
 
 字段填写有误（例如缺少 `title`、`date` 格式不对、`slug` 重复）时，构建会直接报错并指出文件名。
 
@@ -147,16 +149,14 @@ draft: false
 
 修改 `src/config/site.ts`：站点名称、标题、简介、头像、GitHub、邮箱、导航、ICP 备案号、每页文章数。页面和 SEO 文件都会自动使用最新配置。
 
-> 仓库中的 `Jax`、`https://github.com/your-name`、`hello@example.com` 都是占位值，部署前请替换。
+> `hello@example.com` 仍是占位邮箱，发布前请替换；GitHub 链接已指向 `violet-evergarden`。
 
-### 站点域名
+### 站点地址与部署前缀
 
-`VITE_SITE_URL` 用于生成 canonical、Open Graph、`sitemap.xml`、`rss.xml`、`robots.txt` 中的绝对地址。
+- `VITE_SITE_URL` 用于生成 canonical、Open Graph、`sitemap.xml`、`rss.xml`、`robots.txt` 中的绝对地址，需要包含部署前缀（不要以斜杠结尾）。本地可复制 `.env.example` 为 `.env` 后填写。
+- `VITE_BASE` 控制资源与路由的部署前缀，默认 `/vue_blog/`；根路径部署（如 Vercel）时设为 `/`。
 
-- 本地：复制 `.env.example` 为 `.env`，填入域名（不要以斜杠结尾）。
-- Vercel：在项目设置中添加环境变量（见下文）。
-
-未设置时构建会给出警告，并使用默认值 `https://example.com`。
+未设置 `VITE_SITE_URL` 时构建会给出警告，并使用默认值 `https://example.com`。
 
 ## 构建流程
 
@@ -195,55 +195,36 @@ dist/
 └── assets/                       # 带哈希的 JS / CSS / 字体（可长期缓存）
 ```
 
-## 部署到 Vercel
+## 部署
 
-### 1. 上传到 GitHub
+### GitHub Pages（默认）
 
-```bash
-git init
-git add .
-git commit -m "初始化个人博客"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git push -u origin main
-```
+仓库默认部署到 GitHub Pages 项目站点：`vite.config.ts` 中的部署前缀默认为 `/vue_blog/`。
 
-### 2. 导入项目
+1. 在 GitHub 仓库的 **Settings → Pages** 中，把 **Source** 设为 **GitHub Actions**。
+2. 推送到 `master` 分支后，`.github/workflows/deploy.yml` 会自动执行 `pnpm build` 并发布 `dist/`；也可以在 Actions 页面手动触发。
+3. 工作流构建时通过环境变量 `VITE_SITE_URL` 传入站点地址（当前为 `https://violet-evergarden.github.io/vue_blog`）。如果用户名、仓库名或部署路径不同，同时修改 `deploy.yml` 中的 `VITE_SITE_URL`，以及 `vite.config.ts` 中的默认 `base`（或在工作流中设置 `VITE_BASE`）。
+4. `.github/workflows/ci.yml` 会在 Pull Request 以及 push 到 `master` 时执行类型检查、代码规范、格式检查与构建。
 
-1. 登录 [vercel.com](https://vercel.com)，点击 **Add New… → Project**。
-2. 选择刚才推送的仓库，点击 **Import**。
-3. Vercel 会自动识别为 Vite 项目；`vercel.json` 已经指定构建命令 `pnpm build` 和输出目录 `dist`，无需修改。
+> 部署到 GitHub Pages 时，`VITE_SITE_URL` 必须包含 `/vue_blog` 子路径，否则 canonical、sitemap 与 RSS 中的链接会缺失前缀。
 
-### 3. 配置环境变量
+### Vercel（可选）
 
-在导入页面的 **Environment Variables**（或项目 **Settings → Environment Variables**）中添加：
+如果改用 Vercel 根路径部署：
 
-| 名称            | 值                                            | 环境                             |
-| --------------- | --------------------------------------------- | -------------------------------- |
-| `VITE_SITE_URL` | 你的正式域名，例如 `https://blog.example.com` | Production、Preview、Development |
+1. 在 Vercel 项目的 **Settings → Environment Variables** 中添加（Production、Preview、Development）：
 
-如果先部署再绑定域名，可以先用 Vercel 分配的域名（`https://<项目名>.vercel.app`），绑定自定义域名后修改该变量并重新部署。
+   | 名称            | 值                                            |
+   | --------------- | --------------------------------------------- |
+   | `VITE_SITE_URL` | 你的正式域名，例如 `https://blog.example.com` |
+   | `VITE_BASE`     | `/`                                           |
 
-### 4. 部署
-
-点击 **Deploy**。构建完成后即可访问。
-
-### 5. 自动部署
-
-- 推送到 `main` 分支：自动部署到生产环境。
-- 推送到其他分支：自动创建 Preview Deployment。
-- 创建 Pull Request：自动生成预览链接，并在 PR 中显示。
-
-仓库中的 `.github/workflows/ci.yml` 会在每次推送和 PR 时执行类型检查、代码规范检查、格式检查和构建，失败时 Vercel 不会部署。
-
-### 6. 绑定自定义域名
-
-1. 进入项目 **Settings → Domains**，输入域名并点击 **Add**。
-2. 按页面提示在域名服务商处配置 DNS：
+2. 导入仓库；`vercel.json` 已经指定构建命令 `pnpm build`、输出目录 `dist` 和框架预设，无需修改。
+3. 推送到 `master` 自动部署生产环境，其他分支或 Pull Request 会生成 Preview Deployment。
+4. 绑定自定义域名时，按 Vercel 提示配置 DNS：
    - 根域名（`example.com`）：A 记录指向 `76.76.21.21`。
    - 子域名（`blog.example.com`）：CNAME 记录指向 `cname.vercel-dns.com`。
-3. DNS 生效后 Vercel 会自动签发 HTTPS 证书。
-4. 将 `VITE_SITE_URL` 更新为该域名并重新部署。
+   - DNS 生效后 Vercel 会自动签发 HTTPS 证书，再把 `VITE_SITE_URL` 更新为该域名并重新部署。
 
 ### vercel.json 说明
 
@@ -254,6 +235,10 @@ git push -u origin main
 | `headers`                                        | `/assets/*` 长期缓存（文件名带哈希）；全站添加基础安全响应头                              |
 
 没有配置任何重写到 `index.html` 的规则：每个页面都是真实存在的 HTML 文件，不存在的地址由根目录下的 `404.html` 以 404 状态码返回。
+
+### 其他静态服务器
+
+`dist/` 是完全静态的文件，可以部署到 Nginx 等任意静态服务器：需要把 `posts/slug` 映射到 `posts/slug.html`，把 `404.html` 配置为错误页面，并在构建时把 `VITE_BASE` 设为实际部署路径（根路径为 `/`）。
 
 ## 常见问题
 
@@ -267,4 +252,4 @@ git push -u origin main
 `pnpm-workspace.yaml` 中已允许 `esbuild` 执行安装脚本（仅用于校验本机二进制）。
 
 **可以直接用 Nginx 等静态服务器托管吗？**
-可以，`dist/` 是完全静态的文件。只需要把 `posts/slug` 映射到 `posts/slug.html`，并把 `404.html` 配置为错误页面即可。
+可以，`dist/` 是完全静态的文件。部署说明见上文"其他静态服务器"。

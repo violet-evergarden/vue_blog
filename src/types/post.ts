@@ -21,6 +21,8 @@ export interface PostMeta {
   tags: string[]
   /** 封面图片地址（相对于 public 目录，如 /images/covers/foo.svg） */
   cover?: string
+  /** 社交分享图（建议 1200×630 位图，如 /images/og/foo.png）；省略时仅在 cover 为位图时使用 cover */
+  ogImage?: string
   /** 是否为精选文章 */
   featured: boolean
   /** 是否为草稿；草稿不会进入正式构建 */

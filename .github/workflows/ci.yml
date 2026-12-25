@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 jobs:
@@ -36,3 +36,5 @@ jobs:
 
       - name: 构建
         run: pnpm build
+        env:
+          VITE_SITE_URL: https://violet-evergarden.github.io/vue_blog

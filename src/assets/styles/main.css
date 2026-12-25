@@ -38,7 +38,7 @@
   --raised: #f2f0ec;
   --fg: #17171a;
   --muted: #56575c;
-  --subtle: #86878d;
+  --subtle: #6a6b70;
   --line: rgba(23, 23, 26, 0.09);
   --line-strong: rgba(23, 23, 26, 0.2);
   --accent: #c2410c;
@@ -56,7 +56,7 @@
   --raised: #1d1f23;
   --fg: #ecebe8;
   --muted: #a4a5aa;
-  --subtle: #7b7d84;
+  --subtle: #888a91;
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.2);
   --accent: #fb923c;

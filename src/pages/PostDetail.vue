@@ -16,7 +16,7 @@ import { scrollToHeading, useScrollY } from '@/composables/useScroll'
 import { useSeo } from '@/composables/useSeo'
 import { useTocActive } from '@/composables/useTocActive'
 import type { PostContent as PostContentData } from '@/types/post'
-import { postPath } from '@/utils/format'
+import { getShareImage, postPath } from '@/utils/format'
 import {
   getAdjacentPosts,
   getLoadedPostContent,
@@ -40,7 +40,7 @@ if (post) {
     description: post.description,
     path: postPath(post.slug),
     type: 'article',
-    image: post.cover,
+    image: getShareImage(post),
     publishedTime: post.date,
     modifiedTime: post.updated ?? post.date,
     jsonLd: buildPostJsonLd(post),

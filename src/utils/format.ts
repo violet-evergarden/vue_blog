@@ -40,7 +40,23 @@ export function formatDotDate(date: string): string {
 /** 将站内路径转换为绝对 URL，用于 canonical、Open Graph 等 */
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path
-  return `${siteConfig.url}${path.startsWith('/') ? path : `/${path}`}`
+  // siteConfig.author.avatar 等路径已经包含部署前缀，而 siteConfig.url 自身也以该前缀结尾，
+  // 先去掉路径中已有的前缀，避免拼出 /vue_blog/vue_blog/...
+  const baseRoot = BASE.endsWith('/') ? BASE.slice(0, -1) : BASE
+  const hasBase = baseRoot !== '' && (path === baseRoot || path.startsWith(`${baseRoot}/`))
+  const normalized = hasBase ? path.slice(baseRoot.length) || '/' : path
+  return `${siteConfig.url}${normalized.startsWith('/') ? normalized : `/${normalized}`}`
+}
+
+const RASTER_IMAGE_PATTERN = /\.(?:png|jpe?g|webp|avif)(?:[?#].*)?$/i
+
+/**
+ * 文章分享图：优先使用 front matter 的 ogImage，其次使用位图格式的封面。
+ * 社交平台不会渲染 SVG 封面，此时返回 undefined，由调用方回退到站点默认分享图。
+ */
+export function getShareImage(post: { cover?: string; ogImage?: string }): string | undefined {
+  if (post.ogImage) return post.ogImage
+  return post.cover && RASTER_IMAGE_PATTERN.test(post.cover) ? post.cover : undefined
 }
 
 /** 文章详情页的规范路径 */

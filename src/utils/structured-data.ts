@@ -3,7 +3,7 @@
  */
 import { siteConfig } from '@/config/site'
 import type { PostMeta } from '@/types/post'
-import { absoluteUrl, postPath } from './format'
+import { absoluteUrl, getShareImage, postPath } from './format'
 
 type JsonLd = Record<string, unknown>
 
@@ -38,6 +38,7 @@ export function buildHomeJsonLd(): JsonLd[] {
 /** 文章详情页：BlogPosting + 面包屑 */
 export function buildPostJsonLd(post: PostMeta): JsonLd[] {
   const url = absoluteUrl(postPath(post.slug))
+  const shareImage = getShareImage(post) ?? siteConfig.shareImage
 
   return [
     {
@@ -50,7 +51,7 @@ export function buildPostJsonLd(post: PostMeta): JsonLd[] {
       inLanguage: siteConfig.language,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       url,
-      ...(post.cover ? { image: absoluteUrl(post.cover) } : {}),
+      image: absoluteUrl(shareImage),
       keywords: post.tags.join(', '),
       articleSection: post.category,
       author: {
