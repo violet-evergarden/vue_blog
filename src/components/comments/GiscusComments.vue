@@ -300,9 +300,7 @@ onBeforeUnmount(() => {
       </p>
     </div>
 
-    <p class="mt-4 text-sm leading-relaxed text-muted">
-      欢迎交流想法。使用 GitHub 账号登录后即可评论、回复与添加表情，支持 Markdown。
-    </p>
+    <p class="mt-4 text-sm leading-relaxed text-muted">欢迎分享你的想法、技术经验和建议。</p>
 
     <!-- 未配置：不加载 Giscus，给出明确的配置提示 -->
     <div
