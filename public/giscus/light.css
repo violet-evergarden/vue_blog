@@ -2,6 +2,7 @@
  * Vue Blog — Giscus custom theme (light)
  * 与博客设计令牌保持一致：纸面/墨色 + 朱红强调色，细边框、小圆角、低饱和配色。
  * 通过 Giscus 官方 data-theme 自定义主题 URL 加载。
+ * 修改本文件后请同步递增 src/components/comments/GiscusComments.vue 中的 GISCUS_THEME_REVISION。
  */
 
 main {
@@ -358,6 +359,7 @@ body {
   border-left: 2px solid var(--color-border-default);
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 
 #__next main .gsc-replies .gsc-tl-line {
@@ -366,6 +368,8 @@ body {
 
 #__next main .gsc-reply {
   padding: 0.55rem 0 0.35rem;
+  border-radius: 0;
+  background: transparent;
 }
 
 #__next main .gsc-reply:first-child {

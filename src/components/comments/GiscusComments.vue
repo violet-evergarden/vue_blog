@@ -20,6 +20,12 @@ interface GiscusPayload {
 const GISCUS_SCRIPT_SRC = 'https://giscus.app/client.js'
 const GISCUS_ORIGIN = 'https://giscus.app'
 const LOAD_TIMEOUT = 20_000
+/**
+ * 自定义主题版本号：修改 public/giscus/*.css 后递增。
+ * GitHub Pages 对静态资源返回 cache-control: max-age=600，
+ * 通过查询参数变化绕开浏览器/iframe 里的旧主题缓存。
+ */
+const GISCUS_THEME_REVISION = '2'
 
 const theme = useThemeStore()
 const route = useRoute()
@@ -54,7 +60,9 @@ function currentIsDark(): boolean {
 /** 自定义主题 CSS 的绝对地址（Giscus iframe 位于 https://giscus.app，需跨域加载） */
 function giscusThemeUrl(isDark: boolean): string {
   const file = isDark ? 'dark.css' : 'light.css'
-  return new URL(withBase(`/giscus/${file}`), window.location.origin).href
+  const url = new URL(withBase(`/giscus/${file}`), window.location.origin)
+  url.searchParams.set('v', GISCUS_THEME_REVISION)
+  return url.href
 }
 
 /** 把站点当前主题同步给 Giscus iframe（官方 setConfig.postMessage） */
