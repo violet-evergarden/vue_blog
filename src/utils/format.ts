@@ -48,6 +48,17 @@ export function absoluteUrl(path: string): string {
   return `${siteConfig.url}${normalized.startsWith('/') ? normalized : `/${normalized}`}`
 }
 
+const RASTER_IMAGE_PATTERN = /\.(?:png|jpe?g|webp|avif)(?:[?#].*)?$/i
+
+/**
+ * 文章分享图：优先使用 front matter 的 ogImage，其次使用位图格式的封面。
+ * 社交平台不会渲染 SVG 封面，此时返回 undefined，由调用方回退到站点默认分享图。
+ */
+export function getShareImage(post: { cover?: string; ogImage?: string }): string | undefined {
+  if (post.ogImage) return post.ogImage
+  return post.cover && RASTER_IMAGE_PATTERN.test(post.cover) ? post.cover : undefined
+}
+
 /** 文章详情页的规范路径 */
 export function postPath(slug: string): string {
   return `/posts/${slug}`

@@ -38,13 +38,11 @@ interface SeoData {
   jsonLd: Array<Record<string, unknown>>
 }
 
-const DEFAULT_IMAGE = '/images/og-cover.png'
-
 function buildSeoData(options: SeoOptions): SeoData {
   const title =
     options.title === siteConfig.title ? options.title : `${options.title} · ${siteConfig.name}`
   const canonical = absoluteUrl(options.path)
-  const image = absoluteUrl(options.image ?? DEFAULT_IMAGE)
+  const image = absoluteUrl(options.image ?? siteConfig.shareImage)
   const type = options.type ?? 'website'
 
   const metas: SeoMeta[] = [

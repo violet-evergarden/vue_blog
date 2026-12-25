@@ -106,6 +106,7 @@ export function readPost(filePath: string): PostSource {
     category: asString(data.category) || '未分类',
     tags,
     cover: asString(data.cover) || undefined,
+    ogImage: asString(data.ogImage) || undefined,
     featured: asBoolean(data.featured),
     draft: asBoolean(data.draft),
     readingTime: estimateReadingTime(wordCount),

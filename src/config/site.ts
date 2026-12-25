@@ -14,6 +14,8 @@ export const siteConfig = {
   /** 站点正式域名，由环境变量 VITE_SITE_URL 提供 */
   url: (import.meta.env.VITE_SITE_URL || 'https://example.com').replace(/\/+$/, ''),
   language: 'zh-CN',
+  /** 默认社交分享图（1200×630 PNG）；文章没有位图分享图时使用 */
+  shareImage: '/images/og-cover.png',
 
   author: {
     name: 'Jax',
@@ -24,7 +26,7 @@ export const siteConfig = {
     /** 首页 Hero 简介 */
     bio: '分享技术实践、独立开发、AI、编程以及日常思考。',
     location: '中国',
-    github: 'https://github.com/your-name',
+    github: 'https://github.com/violet-evergarden',
     email: 'hello@example.com',
   },
 

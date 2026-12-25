@@ -16,7 +16,7 @@ pnpm lint           # ESLint；pnpm lint:fix 自动修复
 pnpm format         # Prettier；pnpm format:check 仅检查
 ```
 
-`.github/workflows/ci.yml` 依次执行 `type-check`、`lint`、`format:check`、`build`；`deploy.yml` 在 push 到 `master` 时用 `VITE_SITE_URL=https://violet-evergarden.github.io/vue_blog` 构建并发布到 GitHub Pages。
+`.github/workflows/ci.yml` 在 PR 与 push 到 `master` 时依次执行 `type-check`、`lint`、`format:check`、`build`；`deploy.yml` 在 push 到 `master` 时用 `VITE_SITE_URL=https://violet-evergarden.github.io/vue_blog` 构建并发布到 GitHub Pages。
 
 ## 架构总览
 
@@ -56,7 +56,7 @@ pnpm format         # Prettier；pnpm format:check 仅检查
 
 ### 部署前缀（base）与链接
 
-- `vite.config.ts` 中 `base: '/vue_blog/'`，用于 GitHub Pages 项目站点子路径。若改为根域名部署（如 Vercel），需要改回 `'/'`。
+- `vite.config.ts` 默认 `base: '/vue_blog/'`（GitHub Pages 项目站点子路径），可通过环境变量 `VITE_BASE` 覆盖（根路径部署如 Vercel 设为 `/`）。
 - 浏览器端静态资源/站内绝对路径用 `src/utils/format.ts` 的 `withBase()` / `stripBase()`；路由 history 与头像使用 `import.meta.env.BASE_URL`；Markdown 渲染器内部也有对应的 `withBase`。
 - `VITE_SITE_URL` 用于 canonical、Open Graph、`sitemap.xml`、`rss.xml` 的绝对地址，GitHub Pages 场景要包含子路径。未设置时默认 `https://example.com` 并在构建时告警。
 - 站点名、作者、导航、每页文章数等集中在 `src/config/site.ts`。
@@ -74,6 +74,6 @@ pnpm format         # Prettier；pnpm format:check 仅检查
 
 ## 内容编写
 
-- 文章放在 `src/content/posts/*.md`；`_` 或 `.` 开头的文件会被忽略。Front Matter 必填 `title`、`date`（`YYYY-MM-DD`）；`slug` 默认取文件名，只能含字母、数字、`-`、`_` 且不可重复。`draft: true` 的文章仅开发环境可见，正式构建不生成页面、不进列表与索引。
+- 文章放在 `src/content/posts/*.md`；`_` 或 `.` 开头的文件会被忽略。Front Matter 必填 `title`、`date`（`YYYY-MM-DD`）；`slug` 默认取文件名，只能含字母、数字、`-`、`_` 且不可重复。`draft: true` 的文章仅开发环境可见，正式构建不生成页面、不进列表与索引。可选 `ogImage` 指定位图分享图（社交平台不渲染 SVG 封面，缺省时回退到站点默认分享图 `siteConfig.shareImage`）。
 - 关于页为 `src/content/about.md`（Front Matter 可选）。封面与配图放 `public/images/`，引用路径以 `/images/` 开头。
 - 完整字段说明、部署步骤与常见问题见 `README.md`。
