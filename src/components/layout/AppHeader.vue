@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useScrollY } from '@/composables/useScroll'
 import { siteConfig } from '@/config/site'
 import { useUiStore } from '@/stores/ui'
+import { withBase } from '@/utils/format'
 import MobileMenu from './MobileMenu.vue'
 import ThemeToggle from './ThemeToggle.vue'
 
@@ -36,11 +37,14 @@ function isActive(to: string): boolean {
       :class="isScrolled ? 'h-14' : 'h-16'"
     >
       <RouterLink to="/" class="group flex items-center gap-2.5" aria-label="回到首页">
-        <span
-          class="grid size-7 place-items-center rounded-lg bg-fg font-mono text-xs font-bold text-bg transition-colors group-hover:bg-accent"
-        >
-          {{ siteConfig.name.slice(0, 1).toUpperCase() }}
-        </span>
+        <img
+          :src="withBase('/favicon.svg')"
+          alt=""
+          width="32"
+          height="32"
+          class="size-8 rounded-lg border border-line transition-transform duration-200 group-hover:-translate-y-0.5"
+          decoding="async"
+        />
         <span class="text-[15px] font-semibold tracking-tight">{{ siteConfig.name }}</span>
       </RouterLink>
 
