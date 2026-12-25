@@ -41,6 +41,10 @@ jobs:
         run: pnpm build
         env:
           VITE_SITE_URL: https://violet-evergarden.github.io/vue_blog
+          VITE_GISCUS_REPO: ${{ vars.VITE_GISCUS_REPO }}
+          VITE_GISCUS_REPO_ID: ${{ vars.VITE_GISCUS_REPO_ID }}
+          VITE_GISCUS_CATEGORY: ${{ vars.VITE_GISCUS_CATEGORY }}
+          VITE_GISCUS_CATEGORY_ID: ${{ vars.VITE_GISCUS_CATEGORY_ID }}
 
       - name: 配置 GitHub Pages
         uses: actions/configure-pages@v5

@@ -1,0 +1,278 @@
+<script setup lang="ts">
+import { RefreshCw } from 'lucide-vue-next'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { giscusConfig, giscusTheme, isGiscusConfigured, missingGiscusFields } from '@/config/giscus'
+import { useThemeStore } from '@/stores/theme'
+
+type Status = 'idle' | 'loading' | 'ready' | 'error'
+
+const GISCUS_SCRIPT_SRC = 'https://giscus.app/client.js'
+const GISCUS_ORIGIN = 'https://giscus.app'
+const LOAD_TIMEOUT = 15_000
+
+const theme = useThemeStore()
+const route = useRoute()
+
+const container = ref<HTMLDivElement | null>(null)
+const status = ref<Status>(isGiscusConfigured ? 'loading' : 'idle')
+
+let scriptEl: HTMLScriptElement | null = null
+let iframeEl: HTMLIFrameElement | null = null
+let observer: MutationObserver | null = null
+let timeoutId: number | undefined
+let mounted = false
+let destroyed = false
+
+function clearTimer(): void {
+  if (timeoutId !== undefined) {
+    window.clearTimeout(timeoutId)
+    timeoutId = undefined
+  }
+}
+
+/** 把站点当前主题同步给 Giscus iframe（官方内置的 light / dark 主题） */
+function syncTheme(): void {
+  const iframe = iframeEl
+  if (!iframe?.contentWindow) return
+  iframe.contentWindow.postMessage(
+    { giscus: { setConfig: { theme: giscusTheme(theme.isDark) } } },
+    GISCUS_ORIGIN,
+  )
+}
+
+function onIframeLoad(): void {
+  if (destroyed) return
+  clearTimer()
+  status.value = 'ready'
+  // 加载完成时再同步一次，覆盖脚本创建后到加载完成之间的主题切换
+  syncTheme()
+}
+
+function onIframeError(): void {
+  fail()
+}
+
+function onScriptError(): void {
+  fail()
+}
+
+function onGiscusMessage(event: MessageEvent): void {
+  if (event.origin !== GISCUS_ORIGIN) return
+  const payload = event.data as { giscus?: unknown } | null
+  if (!payload || typeof payload !== 'object' || !payload.giscus) return
+
+  // giscus 在完成首屏渲染后会发送 resizeHeight 等消息；
+  // 部分浏览器上 iframe load 可能早于或晚于监听绑定，这里作为就绪兜底
+  if (status.value === 'loading') {
+    clearTimer()
+    status.value = 'ready'
+    syncTheme()
+  }
+}
+
+/** 监听容器变化，拿到 Giscus 客户端脚本插入的 iframe */
+function onMutations(): void {
+  const iframe = container.value?.querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+  if (!iframe || iframe === iframeEl) return
+  iframeEl = iframe
+  iframe.addEventListener('load', onIframeLoad)
+  iframe.addEventListener('error', onIframeError)
+}
+
+/** 移除当前 Giscus 实例相关的 DOM、监听与定时器 */
+function removeWidget(): void {
+  window.removeEventListener('message', onGiscusMessage)
+  observer?.disconnect()
+  observer = null
+  clearTimer()
+
+  if (iframeEl) {
+    iframeEl.removeEventListener('load', onIframeLoad)
+    iframeEl.removeEventListener('error', onIframeError)
+    iframeEl.remove()
+    iframeEl = null
+  }
+
+  if (scriptEl) {
+    scriptEl.removeEventListener('error', onScriptError)
+    scriptEl.remove()
+    scriptEl = null
+  }
+
+  container.value?.replaceChildren()
+  // Giscus 客户端会把默认样式表插入 head，卸载时一并清理
+  document.getElementById('giscus-css')?.remove()
+}
+
+function fail(): void {
+  if (destroyed) return
+  clearTimer()
+  status.value = 'error'
+  removeWidget()
+}
+
+function start(): void {
+  const target = container.value
+  if (!mounted || destroyed || !target || !isGiscusConfigured) return
+
+  removeWidget()
+  status.value = 'loading'
+  target.replaceChildren()
+
+  const script = document.createElement('script')
+  script.src = GISCUS_SCRIPT_SRC
+  script.async = true
+  script.crossOrigin = 'anonymous'
+  script.setAttribute('data-repo', giscusConfig.repo)
+  script.setAttribute('data-repo-id', giscusConfig.repoId)
+  script.setAttribute('data-category', giscusConfig.category)
+  script.setAttribute('data-category-id', giscusConfig.categoryId)
+  script.setAttribute('data-mapping', 'pathname')
+  script.setAttribute('data-strict', '0')
+  script.setAttribute('data-reactions-enabled', '1')
+  script.setAttribute('data-emit-metadata', '0')
+  script.setAttribute('data-input-position', 'bottom')
+  // 首屏主题由 index.html 内联脚本应用到 html.dark，优先按页面实际状态初始化，
+  // 避免主题 store 尚未 init 时 Giscus 先以浅色渲染
+  const isDark = document.documentElement.classList.contains('dark') || theme.isDark
+  script.setAttribute('data-theme', giscusTheme(isDark))
+  script.setAttribute('data-lang', 'zh-CN')
+  script.addEventListener('error', onScriptError)
+  scriptEl = script
+
+  // Giscus 会找到页面中的 .giscus 容器，清空它并插入 iframe
+  observer = new MutationObserver(onMutations)
+  observer.observe(target, { childList: true })
+  window.addEventListener('message', onGiscusMessage)
+
+  timeoutId = window.setTimeout(() => {
+    if (status.value !== 'ready') fail()
+  }, LOAD_TIMEOUT)
+
+  target.appendChild(script)
+}
+
+function retry(): void {
+  destroyed = false
+  start()
+}
+
+// 站点主题切换时同步 iframe 主题
+watch(
+  () => theme.isDark,
+  () => {
+    if (mounted && !destroyed) syncTheme()
+  },
+)
+
+// 若组件未随路由重建（例如路由复用），按新的 pathname 重新挂载评论
+watch(
+  () => route.path,
+  () => {
+    if (!mounted || destroyed || !isGiscusConfigured) return
+    removeWidget()
+    status.value = 'loading'
+    void nextTick(() => {
+      if (mounted && !destroyed) start()
+    })
+  },
+)
+
+onMounted(() => {
+  mounted = true
+  if (isGiscusConfigured) start()
+})
+
+onBeforeUnmount(() => {
+  mounted = false
+  destroyed = true
+  removeWidget()
+})
+</script>
+
+<template>
+  <section class="mt-14 border-t border-line pt-10" aria-labelledby="comments-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Comments</p>
+        <h2 id="comments-title" class="section-title">文章评论</h2>
+      </div>
+    </div>
+
+    <!-- 未配置：不加载 Giscus，给出明确的配置提示 -->
+    <div
+      v-if="!isGiscusConfigured"
+      class="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface px-5 py-6 sm:px-6"
+    >
+      <p class="text-sm font-medium text-fg">评论系统尚未配置</p>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        请在环境变量中提供以下 Giscus 配置后重新构建站点：
+      </p>
+      <ul class="mt-4 grid gap-2 font-mono text-xs text-muted sm:grid-cols-2">
+        <li v-for="field in missingGiscusFields" :key="field.env" class="flex items-center gap-2">
+          <span class="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          <span>{{ field.env }}</span>
+          <span class="font-sans text-subtle">（{{ field.label }}）</span>
+        </li>
+      </ul>
+      <p class="mt-4 text-xs leading-relaxed text-subtle">
+        配置值可在 giscus.app 获取，具体步骤见 README 的「评论系统」章节。
+      </p>
+    </div>
+
+    <template v-else>
+      <div class="relative mt-6">
+        <div
+          ref="container"
+          class="giscus comments__embed"
+          :class="status !== 'ready' ? 'min-h-[15rem]' : ''"
+        />
+
+        <!-- 加载占位 -->
+        <div
+          v-if="status === 'loading'"
+          class="absolute inset-0 rounded-2xl border border-line bg-surface p-5 sm:p-6"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="sr-only">正在加载评论…</span>
+          <div class="animate-pulse space-y-6" aria-hidden="true">
+            <div class="flex gap-3.5">
+              <div class="size-9 shrink-0 rounded-full bg-raised" />
+              <div class="min-w-0 flex-1 space-y-2.5">
+                <div class="h-3 w-24 rounded-full bg-raised" />
+                <div class="h-3 w-full rounded-full bg-raised" />
+                <div class="h-3 w-2/3 rounded-full bg-raised" />
+              </div>
+            </div>
+            <div class="flex gap-3.5">
+              <div class="size-9 shrink-0 rounded-full bg-raised" />
+              <div class="min-w-0 flex-1 space-y-2.5">
+                <div class="h-3 w-32 rounded-full bg-raised" />
+                <div class="h-3 w-11/12 rounded-full bg-raised" />
+                <div class="h-3 w-1/2 rounded-full bg-raised" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 加载失败 -->
+        <div
+          v-else-if="status === 'error'"
+          class="absolute inset-0 flex flex-col items-start justify-center rounded-2xl border border-dashed border-line-strong bg-surface p-5 sm:p-6"
+          role="alert"
+        >
+          <p class="text-sm font-medium text-fg">评论加载失败</p>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            请检查网络连接后重试。如果问题持续存在，请确认 Giscus 配置值是否正确。
+          </p>
+          <button type="button" class="btn btn--secondary btn--sm mt-4" @click="retry">
+            <RefreshCw class="size-3.5" />
+            重新加载
+          </button>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>

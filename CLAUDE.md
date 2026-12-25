@@ -61,6 +61,13 @@ pnpm format         # Prettier；pnpm format:check 仅检查
 - `VITE_SITE_URL` 用于 canonical、Open Graph、`sitemap.xml`、`rss.xml` 的绝对地址，GitHub Pages 场景要包含子路径。未设置时默认 `https://example.com` 并在构建时告警。
 - 站点名、作者、导航、每页文章数等集中在 `src/config/site.ts`。
 
+### 评论系统
+
+- 评论仅出现在文章详情页，组件为 `src/components/comments/GiscusComments.vue`，基于 Giscus + GitHub Discussions（无后端、无数据库）。
+- 配置在 `src/config/giscus.ts`，从 `VITE_GISCUS_REPO`、`VITE_GISCUS_REPO_ID`、`VITE_GISCUS_CATEGORY`、`VITE_GISCUS_CATEGORY_ID` 读取；任一项缺失时不注入脚本，而是显示配置提示。部署工作流 `deploy.yml` 已映射仓库 Actions Variables 同名变量。
+- 评论映射使用 `data-mapping="pathname"`，每篇文章独立讨论；主题跟随 `useThemeStore().isDark`，通过 `postMessage` 发送 `{ giscus: { setConfig: { theme: 'light' | 'dark' } } }`。
+- 卸载或路由切换时需清理 iframe、script、监听与 `#giscus-css`；编辑该组件时保持这些清理逻辑完整。
+
 ### 路由与 404
 
 预渲染站点没有 SPA 回退：每个页面都是真实 HTML 文件（`vercel.json` 用 `cleanUrls` 把 `/posts/slug` 映射到 `posts/slug.html`）。`plugins/preview-404.ts` 让 `vite preview` 对不存在的路径返回 `404.html` + 404 状态码，与生产一致。

@@ -5,6 +5,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import TagList from '@/components/common/TagList.vue'
+import GiscusComments from '@/components/comments/GiscusComments.vue'
 import ImagePreview from '@/components/post/ImagePreview.vue'
 import PostContent from '@/components/post/PostContent.vue'
 import PostCover from '@/components/post/PostCover.vue'
@@ -197,6 +198,8 @@ async function copyLink(): Promise<void> {
                 返回文章列表
               </BaseButton>
             </div>
+
+            <GiscusComments :key="post.slug" />
           </div>
 
           <!-- 宽屏目录：吸顶侧栏，从正文顶部开始，与正文保持 3rem 间距 -->

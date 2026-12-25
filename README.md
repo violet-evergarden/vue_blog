@@ -54,9 +54,10 @@ pnpm preview      # 预览构建产物 http://localhost:4173
 │   └── generate-static.ts       # 预渲染 + sitemap / RSS / robots / 搜索索引
 ├── src/
 │   ├── assets/styles/           # Tailwind CSS、字体、正文排版、代码高亮样式
-│   ├── components/              # 组件（layout / post / search / common）
+│   ├── components/              # 组件（layout / post / search / common / comments）
 │   ├── composables/             # useSeo、useScrollY、useTocActive、useMounted
 │   ├── config/site.ts           # 站点配置（个人信息、导航、社交链接）
+│   ├── config/giscus.ts         # Giscus 评论配置（环境变量读取与校验）
 │   ├── content/                 # 内容
 │   │   ├── posts/*.md           # 文章
 │   │   └── about.md             # 关于页面
@@ -157,6 +158,42 @@ draft: false
 - `VITE_BASE` 控制资源与路由的部署前缀，默认 `/vue_blog/`；根路径部署（如 Vercel）时设为 `/`。
 
 未设置 `VITE_SITE_URL` 时构建会给出警告，并使用默认值 `https://example.com`。
+
+## 评论系统（Giscus）
+
+文章详情页的评论基于 [Giscus](https://giscus.app/zh-CN) + GitHub Discussions，不需要数据库或后端服务。首页、分类页、标签页不会加载评论。
+
+### 1. 开启 GitHub Discussions 并安装 Giscus
+
+1. 在 GitHub 仓库 **Settings → General → Features** 中勾选 **Discussions**。
+2. 打开 [github.com/apps/giscus](https://github.com/apps/giscus)，安装并授权给本仓库。
+3. 打开 [giscus.app/zh-CN](https://giscus.app/zh-CN)，填入仓库 `owner/repo`，选择 Discussion 分类（例如新建一个 `Comments` 分类，或使用 `Announcements`），映射方式选择 **pathname**，输入框位置选择 **评论列表下方**，主题选择 **Light / Dark**。
+4. 从页面生成的嵌入代码中复制以下四项：
+
+   | 配置项               | 环境变量                  | 说明                          |
+   | -------------------- | ------------------------- | ----------------------------- |
+   | `GISCUS_REPO`        | `VITE_GISCUS_REPO`        | 仓库，格式 `owner/repo`       |
+   | `GISCUS_REPO_ID`     | `VITE_GISCUS_REPO_ID`     | 仓库 ID（`data-repo-id`）     |
+   | `GISCUS_CATEGORY`    | `VITE_GISCUS_CATEGORY`    | Discussion 分类名称           |
+   | `GISCUS_CATEGORY_ID` | `VITE_GISCUS_CATEGORY_ID` | 分类 ID（`data-category-id`） |
+
+> Vite 只会把 `VITE_` 前缀的环境变量暴露给客户端，因此环境变量名带有 `VITE_` 前缀；四项缺一不可。
+> 这些值都是公开配置，不需要也不能填写 GitHub Token 或 OAuth Secret。
+
+### 2. 本地开发
+
+在 `.env` 中填写四项配置（参考 `.env.example`），重启 `pnpm dev` 即可。未配置时文章详情页不会加载 Giscus，而是显示配置提示。
+
+### 3. GitHub Pages 部署
+
+`.github/workflows/deploy.yml` 已经把仓库的 Actions Variables 映射到构建环境。在 GitHub 仓库 **Settings → Secrets and variables → Actions → Variables** 中新建四个同名变量（`VITE_GISCUS_REPO`、`VITE_GISCUS_REPO_ID`、`VITE_GISCUS_CATEGORY`、`VITE_GISCUS_CATEGORY_ID`），重新运行部署工作流即可。
+
+### 4. 行为说明
+
+- 评论按文章 `pathname` 关联，每篇文章对应独立的 Discussion；修改部署路径（例如去掉 `/vue_blog` 前缀）或文章 slug 会关联到新的讨论。
+- 评论主题跟随站点的浅色 / 深色模式自动切换（Giscus 官方 `light` / `dark` 主题，通过 `postMessage` 同步）。
+- 评论加载失败时页面会给出重试提示；组件卸载时会清理 iframe 与事件监听。
+- 管理员直接在 GitHub Discussions 中管理评论；回复、表情互动、Markdown 渲染与 GitHub 登录均由 Giscus 提供。
 
 ## 构建流程
 
