@@ -260,6 +260,9 @@ function createMarkdownIt(): MarkdownIt {
     const token = tokens[idx]!
     const src = token.attrGet('src')
     if (typeof src === 'string') token.attrSet('src', withBase(src, base))
+    // 覆盖 markdown-it 默认 image 规则后需要自行把子 token 渲染回 alt，
+    // 否则会保留空的 alt 属性，丢失图片说明
+    token.attrSet('alt', self.renderInlineAsText(token.children ?? [], options, env))
     token.attrSet('loading', 'lazy')
     token.attrSet('decoding', 'async')
     token.attrJoin('class', 'zoomable')

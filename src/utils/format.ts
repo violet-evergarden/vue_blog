@@ -40,7 +40,12 @@ export function formatDotDate(date: string): string {
 /** 将站内路径转换为绝对 URL，用于 canonical、Open Graph 等 */
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path
-  return `${siteConfig.url}${path.startsWith('/') ? path : `/${path}`}`
+  // siteConfig.author.avatar 等路径已经包含部署前缀，而 siteConfig.url 自身也以该前缀结尾，
+  // 先去掉路径中已有的前缀，避免拼出 /vue_blog/vue_blog/...
+  const baseRoot = BASE.endsWith('/') ? BASE.slice(0, -1) : BASE
+  const hasBase = baseRoot !== '' && (path === baseRoot || path.startsWith(`${baseRoot}/`))
+  const normalized = hasBase ? path.slice(baseRoot.length) || '/' : path
+  return `${siteConfig.url}${normalized.startsWith('/') ? normalized : `/${normalized}`}`
 }
 
 /** 文章详情页的规范路径 */

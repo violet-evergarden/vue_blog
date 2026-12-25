@@ -127,7 +127,9 @@ export function blogContent(): Plugin {
       server.watcher.on('add', reloadOnChange)
       server.watcher.on('unlink', reloadOnChange)
 
-      server.middlewares.use('/search-index.json', (_req, res) => {
+      // 客户端通过 withBase('/search-index.json') 请求，中间件路径需要带上部署前缀
+      const searchIndexPath = `${base}search-index.json`
+      server.middlewares.use(searchIndexPath, (_req, res) => {
         const index = buildSearchIndex(readAllPosts({ includeDrafts: false }))
         res.setHeader('Content-Type', 'application/json; charset=utf-8')
         res.setHeader('Cache-Control', 'no-store')
