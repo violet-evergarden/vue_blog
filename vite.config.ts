@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv } from 'vite'
 import { blogContent } from './plugins/blog-content.ts'
 import { fontPreload } from './plugins/font-preload.ts'
+import { giscusThemeCors } from './plugins/giscus-theme-cors.ts'
 import { preview404 } from './plugins/preview-404.ts'
 
 export default defineConfig(({ mode, isSsrBuild }) => {
@@ -14,7 +15,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     // 根路径部署（如 Vercel）时设置环境变量 VITE_BASE=/ 覆盖。
     base: env.VITE_BASE || '/vue_blog/',
 
-    plugins: [blogContent(), vue(), tailwindcss(), fontPreload(), preview404()],
+    plugins: [blogContent(), vue(), tailwindcss(), fontPreload(), giscusThemeCors(), preview404()],
 
     resolve: {
       alias: {

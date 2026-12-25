@@ -1,0 +1,678 @@
+/*
+ * Vue Blog — Giscus custom theme (dark)
+ * 与博客设计令牌保持一致：纸面/墨色 + 朱红强调色，细边框、小圆角、低饱和配色。
+ * 通过 Giscus 官方 data-theme 自定义主题 URL 加载。
+ */
+
+main {
+  --color-prettylights-syntax-comment: #888a91;
+  --color-prettylights-syntax-constant: #f0a36b;
+  --color-prettylights-syntax-entity: #d8b07a;
+  --color-prettylights-syntax-storage-modifier-import: #d8d7d3;
+  --color-prettylights-syntax-entity-tag: #8fbf9f;
+  --color-prettylights-syntax-keyword: #f0a36b;
+  --color-prettylights-syntax-string: #9ec7ad;
+  --color-prettylights-syntax-variable: #d9b27b;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #f87171;
+  --color-prettylights-syntax-invalid-illegal-text: #0f1012;
+  --color-prettylights-syntax-invalid-illegal-bg: #f87171;
+  --color-prettylights-syntax-carriage-return-text: #0f1012;
+  --color-prettylights-syntax-carriage-return-bg: #fb923c;
+  --color-prettylights-syntax-string-regexp: #8fbf9f;
+  --color-prettylights-syntax-markup-list: #d9b27b;
+  --color-prettylights-syntax-markup-heading: #fb923c;
+  --color-prettylights-syntax-markup-italic: #a4a5aa;
+  --color-prettylights-syntax-markup-bold: #ecebe8;
+  --color-prettylights-syntax-markup-deleted-text: #fca5a5;
+  --color-prettylights-syntax-markup-deleted-bg: rgba(185, 28, 28, 0.28);
+  --color-prettylights-syntax-markup-inserted-text: #86efac;
+  --color-prettylights-syntax-markup-inserted-bg: rgba(22, 101, 52, 0.3);
+  --color-prettylights-syntax-markup-changed-text: #fcd34d;
+  --color-prettylights-syntax-markup-changed-bg: rgba(146, 64, 14, 0.3);
+  --color-prettylights-syntax-markup-ignored-text: #888a91;
+  --color-prettylights-syntax-markup-ignored-bg: rgba(255, 255, 255, 0.08);
+  --color-prettylights-syntax-meta-diff-range: #d8b07a;
+  --color-prettylights-syntax-brackethighlighter-angle: #888a91;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #6a6b70;
+  --color-prettylights-syntax-constant-other-reference-link: #9ec7ad;
+
+  --color-btn-text: #ecebe8;
+  --color-btn-bg: #1d1f23;
+  --color-btn-border: rgba(255, 255, 255, 0.14);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: #25272c;
+  --color-btn-hover-border: rgba(255, 255, 255, 0.22);
+  --color-btn-active-bg: #2b2d33;
+  --color-btn-active-border: rgba(255, 255, 255, 0.26);
+  --color-btn-selected-bg: #24262b;
+  --color-btn-primary-text: #17171a;
+  --color-btn-primary-bg: #fb923c;
+  --color-btn-primary-border: #fb923c;
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: #fba55c;
+  --color-btn-primary-hover-border: #fba55c;
+  --color-btn-primary-selected-bg: #f08a2e;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: rgba(23, 23, 26, 0.55);
+  --color-btn-primary-disabled-bg: rgba(251, 146, 60, 0.45);
+  --color-btn-primary-disabled-border: rgba(251, 146, 60, 0.2);
+  --color-action-list-item-default-hover-bg: rgba(255, 255, 255, 0.06);
+  --color-segmented-control-bg: #1d1f23;
+  --color-segmented-control-button-bg: #151619;
+  --color-segmented-control-button-selected-border: rgba(255, 255, 255, 0.3);
+
+  --color-fg-default: #ecebe8;
+  --color-fg-muted: #a4a5aa;
+  --color-fg-subtle: #888a91;
+  --color-canvas-default: #151619;
+  --color-canvas-overlay: #1d1f23;
+  --color-canvas-inset: #121316;
+  --color-canvas-subtle: #1d1f23;
+  --color-border-default: rgba(255, 255, 255, 0.12);
+  --color-border-muted: rgba(255, 255, 255, 0.07);
+  --color-neutral-muted: rgba(255, 255, 255, 0.08);
+  --color-accent-fg: #fb923c;
+  --color-accent-emphasis: #fb923c;
+  --color-accent-muted: rgba(251, 146, 60, 0.38);
+  --color-accent-subtle: rgba(251, 146, 60, 0.13);
+  --color-success-fg: #8fbf9f;
+  --color-attention-fg: #d9b27b;
+  --color-attention-muted: rgba(217, 178, 123, 0.35);
+  --color-attention-subtle: rgba(217, 178, 123, 0.12);
+  --color-danger-fg: #f87171;
+  --color-danger-muted: rgba(248, 113, 113, 0.35);
+  --color-danger-subtle: rgba(248, 113, 113, 0.12);
+  --color-primer-shadow-inset: 0 0 transparent;
+  --color-scale-gray-7: #24262b;
+  --color-scale-blue-8: rgba(251, 146, 60, 0.18);
+  --color-social-reaction-bg-hover: #24262b;
+  --color-social-reaction-bg-reacted-hover: rgba(251, 146, 60, 0.2);
+}
+
+/* ---------- 字体、背景与整体节奏 ---------- */
+:root {
+  --font-family-sans:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC',
+    'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-family-monospace: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+html,
+body {
+  background: transparent;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--color-fg-default);
+}
+
+#__next main {
+  width: 100%;
+  margin: 0 auto;
+  font-family: var(--font-family-sans);
+}
+
+#__next main .gsc-main {
+  gap: 1.5rem;
+}
+
+#__next main .gsc-reactions {
+  align-items: center;
+  gap: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+#__next main .gsc-reactions-count {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-fg-muted);
+}
+
+#__next main .gsc-reactions-count a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#__next main .gsc-comments {
+  gap: 1.25rem;
+}
+
+#__next main .gsc-header {
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding-bottom: 0.25rem;
+}
+
+#__next main .gsc-comments-count,
+#__next main .gsc-replies-count,
+#__next main .gsc-comments-count-separator {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-fg-muted);
+}
+
+#__next main .gsc-comments-count a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#__next main .gsc-comments-count a:hover {
+  color: var(--color-fg-default);
+}
+
+#__next main .gsc-header em {
+  font-size: 0.75rem;
+  font-style: normal;
+  color: var(--color-fg-subtle);
+}
+
+#__next main .gsc-header em a {
+  color: inherit;
+}
+
+#__next main .gsc-right-header {
+  padding: 2px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 999px;
+  background: transparent;
+}
+
+#__next main .gsc-right-header .BtnGroup-item {
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+#__next main .gsc-right-header .BtnGroup-item--selected {
+  border-color: transparent;
+  background: var(--color-canvas-subtle);
+}
+
+#__next main .gsc-right-header .btn {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--color-fg-muted);
+}
+
+#__next main .gsc-right-header .BtnGroup-item--selected .btn {
+  color: var(--color-fg-default);
+  background: transparent;
+}
+
+#__next main .gsc-timeline {
+  gap: 1.25rem;
+}
+
+/* ---------- 评论卡片 ---------- */
+#__next main .gsc-comment > div {
+  border-color: var(--color-border-muted);
+  border-radius: 12px;
+  background-color: var(--color-canvas-default);
+}
+
+#__next main .gsc-comment-header {
+  padding: 0.85rem 1rem 0.25rem;
+  gap: 0.6rem;
+}
+
+#__next main .gsc-comment-author {
+  gap: 0.55rem;
+}
+
+#__next main .gsc-comment-author-avatar img {
+  width: 32px;
+  height: 32px;
+  margin-right: 0.25rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 999px;
+}
+
+#__next main .gsc-comment-author .link-primary,
+#__next main .gsc-reply-author .link-primary {
+  font-weight: 600;
+}
+
+#__next main .gsc-comment-author .link-secondary,
+#__next main .gsc-reply-author .link-secondary {
+  font-size: 0.75rem;
+  color: var(--color-fg-subtle);
+  text-decoration: none;
+}
+
+#__next main .gsc-comment-author .link-secondary:hover,
+#__next main .gsc-reply-author .link-secondary:hover {
+  color: var(--color-fg-muted);
+  text-decoration: none;
+}
+
+#__next main .gsc-comment-content {
+  padding: 0.25rem 1rem 0.5rem;
+}
+
+#__next main .gsc-comment-footer {
+  margin: 0 0 0.7rem;
+  padding: 0 1rem;
+  align-items: center;
+}
+
+#__next main .gsc-comment-reactions {
+  justify-content: flex-start;
+  margin-left: 0;
+  gap: 0.35rem;
+}
+
+#__next main .gsc-comment-replies-count,
+#__next main .gsc-comment-replies-count span {
+  font-size: 0.75rem;
+  color: var(--color-fg-subtle);
+}
+
+/* ---------- 回复区域 ---------- */
+#__next main .gsc-replies {
+  border-color: var(--color-border-muted);
+  border-radius: 0 0 11px 11px;
+  background-color: var(--color-canvas-subtle);
+}
+
+#__next main .gsc-reply {
+  padding: 0.85rem 1rem 0.4rem;
+}
+
+#__next main .gsc-reply-header {
+  margin-bottom: 0.35rem;
+  padding: 0.15rem 0 0;
+  gap: 0.5rem;
+}
+
+#__next main .gsc-reply-author {
+  gap: 0.5rem;
+}
+
+#__next main .gsc-reply-author-avatar img {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 999px;
+}
+
+#__next main .gsc-reply-content {
+  padding-bottom: 0.35rem;
+}
+
+#__next main .gsc-reply-footer {
+  margin-bottom: 0;
+}
+
+#__next main .gsc-reply-reactions {
+  gap: 0.35rem;
+}
+
+/* ---------- 评论输入框 ---------- */
+#__next main .gsc-comment-box:not(.gsc-comment-box-is-reply) {
+  overflow: hidden;
+  border-color: var(--color-border-muted);
+  border-radius: 12px;
+  background-color: var(--color-canvas-default);
+}
+
+#__next main .gsc-comment-box-tabs {
+  padding: 0 0.5rem;
+  border-bottom-color: var(--color-border-muted);
+  background-color: var(--color-canvas-subtle);
+}
+
+#__next main .gsc-comment-box-tabs > div {
+  margin-top: 0.45rem;
+  margin-bottom: -1px;
+}
+
+#__next main .gsc-comment-box-tabs button {
+  padding: 0.4rem 0.9rem;
+  border-color: transparent;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+#__next main .gsc-comment-box-tabs button.color-bg-canvas {
+  border-color: var(--color-border-muted);
+  background-color: var(--color-canvas-default);
+}
+
+#__next main .gsc-comment-box-md-toolbar {
+  margin: 0.35rem 0.5rem 0;
+}
+
+#__next main .gsc-toolbar-item {
+  padding: 0.3rem;
+  border-radius: 6px;
+}
+
+#__next main .gsc-toolbar-item:hover,
+#__next main .gsc-toolbar-item:focus {
+  background-color: var(--color-canvas-default);
+  color: var(--color-accent-fg);
+}
+
+#__next main .gsc-comment-box-main {
+  margin: 0.65rem 0.75rem;
+}
+
+#__next main .gsc-comment-box-write {
+  border-radius: 10px;
+}
+
+#__next main .gsc-comment-box-write:focus-within {
+  box-shadow: none;
+}
+
+#__next main .gsc-comment-box-textarea {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border-default);
+  border-bottom-style: solid;
+  border-radius: 10px 10px 0 0;
+  background-color: var(--color-canvas-inset);
+  color: var(--color-fg-default);
+  font-family: var(--font-family-sans);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  caret-color: var(--color-accent-emphasis);
+  box-shadow: none;
+}
+
+#__next main .gsc-comment-box-textarea::placeholder {
+  color: var(--color-fg-subtle);
+}
+
+#__next main .gsc-comment-box-textarea:focus {
+  border-color: var(--color-accent-muted);
+  background-color: var(--color-canvas-default);
+  box-shadow: 0 0 0 2px var(--color-accent-subtle);
+}
+
+#__next main .gsc-comment-box-textarea-extras {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--color-border-default);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background-color: var(--color-canvas-inset);
+}
+
+#__next main .gsc-comment-box-markdown-hint {
+  color: var(--color-fg-subtle);
+}
+
+#__next main .gsc-comment-box-preview {
+  border-color: var(--color-border-muted);
+  border-radius: 10px;
+  background-color: var(--color-canvas-inset);
+}
+
+#__next main .gsc-comment-box-bottom {
+  margin: 0.65rem 0.75rem 0.75rem;
+}
+
+#__next main .gsc-comment-box-buttons {
+  gap: 0.5rem;
+}
+
+#__next main .gsc-comment-box-buttons .btn {
+  margin-left: 0;
+}
+
+#__next main .gsc-reply-box {
+  padding: 0.65rem 1rem;
+  border-color: var(--color-border-muted);
+  background-color: var(--color-canvas-subtle);
+}
+
+#__next main .gsc-reply-box button {
+  border-color: var(--color-border-muted);
+  border-radius: 8px;
+  background-color: transparent;
+  font-size: 0.8125rem;
+  color: var(--color-fg-muted);
+}
+
+/* ---------- 按钮 ---------- */
+#__next main .btn {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-family-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: none;
+}
+
+#__next main .btn:focus-visible,
+#__next main .gsc-social-reaction-summary-item:focus-visible,
+#__next main .gsc-reactions-button:focus-visible,
+#__next main .gsc-comment-box-tabs button:focus-visible {
+  outline: 2px solid var(--color-accent-fg);
+  outline-offset: 2px;
+}
+
+/* ---------- 表情反应 ---------- */
+#__next main .gsc-social-reaction-summary-item {
+  height: 28px;
+  padding: 0 0.6rem;
+  border-color: var(--color-border-muted);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--color-fg-muted);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+#__next main .gsc-social-reaction-summary-item:hover:enabled {
+  border-color: var(--color-border-default);
+  color: var(--color-fg-default);
+}
+
+#__next main .gsc-social-reaction-summary-item.has-reacted {
+  border-color: var(--color-accent-muted);
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-fg);
+  box-shadow: none;
+}
+
+#__next main .gsc-social-reaction-summary-item.has-reacted:hover:enabled {
+  background-color: var(--color-social-reaction-bg-reacted-hover);
+}
+
+#__next main .gsc-reactions-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 999px;
+  background-color: transparent;
+}
+
+#__next main .gsc-reactions-button:hover {
+  border-color: var(--color-border-default);
+  color: var(--color-accent-fg);
+}
+
+#__next main .gsc-reactions-popover {
+  border-color: var(--color-border-muted);
+  border-radius: 12px;
+  background-color: var(--color-canvas-overlay);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.35);
+}
+
+#__next main .gsc-emoji-button {
+  border-radius: 8px;
+}
+
+/* ---------- 加载与分页 ---------- */
+#__next main .gsc-loading {
+  gap: 0.5rem;
+  padding: 2rem 0;
+}
+
+#__next main .gsc-loading-image {
+  display: none;
+}
+
+#__next main .gsc-loading-text {
+  font-size: 0.8125rem;
+  color: var(--color-fg-subtle);
+}
+
+#__next main .gsc-pagination {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0;
+  background-image: none;
+}
+
+#__next main .gsc-pagination-button {
+  border-color: var(--color-border-muted);
+  border-radius: 999px;
+  background-color: transparent;
+  font-size: 0.8125rem;
+}
+
+/* ---------- Markdown 正文排版 ---------- */
+#__next main .markdown {
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--color-fg-default);
+  overflow-wrap: anywhere;
+}
+
+#__next main .markdown p,
+#__next main .markdown ul,
+#__next main .markdown ol,
+#__next main .markdown blockquote,
+#__next main .markdown pre,
+#__next main .markdown table {
+  margin-bottom: 0.9em;
+}
+
+#__next main .markdown a {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--color-accent-fg) 40%, transparent);
+}
+
+#__next main .markdown a:hover {
+  text-decoration-color: var(--color-accent-fg);
+}
+
+#__next main .markdown h1,
+#__next main .markdown h2,
+#__next main .markdown h3,
+#__next main .markdown h4 {
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#__next main .markdown h1 {
+  font-size: 1.3rem;
+}
+
+#__next main .markdown h2 {
+  font-size: 1.15rem;
+}
+
+#__next main .markdown h3 {
+  font-size: 1.05rem;
+}
+
+#__next main .markdown code:not(pre > code) {
+  padding: 0.12em 0.38em;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 6px;
+  background-color: var(--color-canvas-subtle);
+  color: var(--color-fg-default);
+  font-size: 0.84em;
+}
+
+#__next main .markdown pre {
+  max-width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 10px;
+  background-color: var(--color-canvas-subtle);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+#__next main .markdown blockquote {
+  padding: 0.7em 1em;
+  border-left: 3px solid var(--color-accent-emphasis);
+  border-radius: 0 8px 8px 0;
+  background-color: var(--color-accent-subtle);
+  color: var(--color-fg-muted);
+}
+
+#__next main .markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+}
+
+#__next main .markdown img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+#__next main .markdown hr {
+  height: 1px;
+  margin: 1.75rem 0;
+  background-color: var(--color-border-muted);
+}
+
+/* ---------- 窄屏适配 ---------- */
+@media (max-width: 480px) {
+  #__next main .gsc-comment-header {
+    padding: 0.75rem 0.85rem 0.25rem;
+    gap: 0.4rem;
+  }
+
+  #__next main .gsc-comment-content {
+    padding: 0.25rem 0.85rem 0.4rem;
+  }
+
+  #__next main .gsc-comment-footer {
+    padding: 0 0.85rem;
+  }
+
+  #__next main .gsc-reply {
+    padding: 0.75rem 0.75rem 0.3rem;
+  }
+
+  #__next main .gsc-tl-line {
+    left: 26px;
+  }
+
+  #__next main .gsc-comment-box-main {
+    margin: 0.55rem 0.6rem;
+  }
+
+  #__next main .gsc-comment-box-bottom {
+    margin: 0.55rem 0.6rem 0.65rem;
+  }
+
+  #__next main .gsc-header {
+    row-gap: 0.4rem;
+  }
+}

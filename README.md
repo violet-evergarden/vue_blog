@@ -42,12 +42,14 @@ pnpm preview      # 预览构建产物 http://localhost:4173
 ├── .github/workflows/ci.yml     # 类型检查、代码规范、格式检查、构建
 ├── .github/workflows/deploy.yml # 推送到 master 后构建并发布到 GitHub Pages
 ├── public/                      # 静态资源（原样复制到 dist）
+│   ├── giscus/                  # Giscus 自定义主题（light.css / dark.css）
 │   ├── images/                  # 头像、封面图、文章配图、分享图
 │   ├── favicon.svg / favicon.ico
 ├── plugins/                     # 构建期插件（Node.js 环境）
 │   ├── blog-content.ts          # Markdown 内容系统：元数据虚拟模块 + 正文转换
 │   ├── markdown.ts              # markdown-it 渲染器（目录、锚点、高亮、复制按钮）
 │   ├── font-preload.ts          # 为字体文件注入 preload
+│   ├── giscus-theme-cors.ts     # 本地为 Giscus 主题 CSS 添加 CORS 响应头
 │   └── preview-404.ts           # 让 vite preview 的 404 行为与生产环境一致
 ├── scripts/
 │   ├── lib/content.ts           # 内容读取层（Vite 插件与预渲染脚本共用）
@@ -167,7 +169,7 @@ draft: false
 
 1. 在 GitHub 仓库 **Settings → General → Features** 中勾选 **Discussions**。
 2. 打开 [github.com/apps/giscus](https://github.com/apps/giscus)，安装并授权给本仓库。
-3. 打开 [giscus.app/zh-CN](https://giscus.app/zh-CN)，填入仓库 `owner/repo`，选择 Discussion 分类（例如新建一个 `Comments` 分类，或使用 `Announcements`），映射方式选择 **pathname**，输入框位置选择 **评论列表下方**，主题选择 **Light / Dark**。
+3. 打开 [giscus.app/zh-CN](https://giscus.app/zh-CN)，填入仓库 `owner/repo`，选择 Discussion 分类（例如新建一个 `Comments` 分类，或使用 `Announcements`），映射方式选择 **pathname**，输入框位置选择 **评论列表下方**（主题选择不影响配置值，站点使用自定义主题）。
 4. 从页面生成的嵌入代码中复制以下四项：
 
    | 配置项               | 环境变量                  | 说明                          |
@@ -191,7 +193,9 @@ draft: false
 ### 4. 行为说明
 
 - 评论按文章 `pathname` 关联，每篇文章对应独立的 Discussion；修改部署路径（例如去掉 `/vue_blog` 前缀）或文章 slug 会关联到新的讨论。
-- 评论主题跟随站点的浅色 / 深色模式自动切换（Giscus 官方 `light` / `dark` 主题，通过 `postMessage` 同步）。
+- 评论主题使用 `public/giscus/light.css` 与 `public/giscus/dark.css` 自定义主题（与博客设计令牌一致），通过 Giscus 官方自定义主题 URL 加载；切换站点主题时通过 `postMessage` 的 `setConfig.theme` 动态切换，不重建 iframe 与 Discussion。
+- 主题 CSS 由 Giscus iframe（`https://giscus.app`）跨域加载，需要 `Access-Control-Allow-Origin: *`：GitHub Pages 默认返回该响应头；本地 `pnpm dev` / `pnpm preview` 由 `plugins/giscus-theme-cors.ts` 补充。
+- 评论区采用懒加载（接近视口时才注入 Giscus 脚本，iframe 使用 `loading="lazy"`），通过 Giscus metadata 在外层标题旁展示评论数量。
 - 评论加载失败时页面会给出重试提示；组件卸载时会清理 iframe 与事件监听。
 - 管理员直接在 GitHub Discussions 中管理评论；回复、表情互动、Markdown 渲染与 GitHub 登录均由 Giscus 提供。
 

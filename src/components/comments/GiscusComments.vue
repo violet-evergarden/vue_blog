@@ -2,24 +2,39 @@
 import { RefreshCw } from 'lucide-vue-next'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { giscusConfig, giscusTheme, isGiscusConfigured, missingGiscusFields } from '@/config/giscus'
+import { giscusConfig, isGiscusConfigured, missingGiscusFields } from '@/config/giscus'
 import { useThemeStore } from '@/stores/theme'
+import { withBase } from '@/utils/format'
 
 type Status = 'idle' | 'loading' | 'ready' | 'error'
 
+interface GiscusDiscussionMeta {
+  totalCommentCount?: unknown
+  url?: unknown
+}
+
+interface GiscusPayload {
+  discussion?: GiscusDiscussionMeta
+}
+
 const GISCUS_SCRIPT_SRC = 'https://giscus.app/client.js'
 const GISCUS_ORIGIN = 'https://giscus.app'
-const LOAD_TIMEOUT = 15_000
+const LOAD_TIMEOUT = 20_000
 
 const theme = useThemeStore()
 const route = useRoute()
 
+const sectionEl = ref<HTMLElement | null>(null)
 const container = ref<HTMLDivElement | null>(null)
 const status = ref<Status>(isGiscusConfigured ? 'loading' : 'idle')
+/** 通过 Giscus metadata 消息安全获取的评论数（未收到前为 null） */
+const commentCount = ref<number | null>(null)
+const discussionUrl = ref<string | null>(null)
 
 let scriptEl: HTMLScriptElement | null = null
 let iframeEl: HTMLIFrameElement | null = null
 let observer: MutationObserver | null = null
+let revealObserver: IntersectionObserver | null = null
 let timeoutId: number | undefined
 let mounted = false
 let destroyed = false
@@ -31,12 +46,23 @@ function clearTimer(): void {
   }
 }
 
-/** 把站点当前主题同步给 Giscus iframe（官方内置的 light / dark 主题） */
+/** 首屏 html.dark 由 index.html 内联脚本应用，优先按页面实际状态判断主题 */
+function currentIsDark(): boolean {
+  return theme.isDark || document.documentElement.classList.contains('dark')
+}
+
+/** 自定义主题 CSS 的绝对地址（Giscus iframe 位于 https://giscus.app，需跨域加载） */
+function giscusThemeUrl(isDark: boolean): string {
+  const file = isDark ? 'dark.css' : 'light.css'
+  return new URL(withBase(`/giscus/${file}`), window.location.origin).href
+}
+
+/** 把站点当前主题同步给 Giscus iframe（官方 setConfig.postMessage） */
 function syncTheme(): void {
   const iframe = iframeEl
   if (!iframe?.contentWindow) return
   iframe.contentWindow.postMessage(
-    { giscus: { setConfig: { theme: giscusTheme(theme.isDark) } } },
+    { giscus: { setConfig: { theme: giscusThemeUrl(currentIsDark()) } } },
     GISCUS_ORIGIN,
   )
 }
@@ -60,7 +86,23 @@ function onScriptError(): void {
 function onGiscusMessage(event: MessageEvent): void {
   if (event.origin !== GISCUS_ORIGIN) return
   const payload = event.data as { giscus?: unknown } | null
-  if (!payload || typeof payload !== 'object' || !payload.giscus) return
+  if (!payload || typeof payload !== 'object' || typeof payload.giscus !== 'object') return
+  if (!payload.giscus) return
+
+  const giscus = payload.giscus as GiscusPayload
+
+  // emitMetadata 开启后 Giscus 会发送 discussion 元信息；校验类型后再使用
+  const discussion = giscus.discussion
+  if (discussion && typeof discussion === 'object') {
+    const count = discussion.totalCommentCount
+    if (typeof count === 'number' && Number.isFinite(count) && count >= 0) {
+      commentCount.value = Math.floor(count)
+    }
+    const url = discussion.url
+    if (typeof url === 'string' && /^https:\/\/github\.com\//.test(url)) {
+      discussionUrl.value = url
+    }
+  }
 
   // giscus 在完成首屏渲染后会发送 resizeHeight 等消息；
   // 部分浏览器上 iframe load 可能早于或晚于监听绑定，这里作为就绪兜底
@@ -103,6 +145,35 @@ function removeWidget(): void {
   container.value?.replaceChildren()
   // Giscus 客户端会把默认样式表插入 head，卸载时一并清理
   document.getElementById('giscus-css')?.remove()
+
+  commentCount.value = null
+  discussionUrl.value = null
+}
+
+function stopRevealObserver(): void {
+  revealObserver?.disconnect()
+  revealObserver = null
+}
+
+/** 评论区接近视口时再加载 Giscus，避免文章首屏加载第三方脚本 */
+function scheduleStart(): void {
+  if (!isGiscusConfigured) return
+  const target = sectionEl.value
+  if (!target || typeof IntersectionObserver === 'undefined') {
+    start()
+    return
+  }
+
+  stopRevealObserver()
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      stopRevealObserver()
+      start()
+    },
+    { rootMargin: '200px 0px' },
+  )
+  revealObserver.observe(target)
 }
 
 function fail(): void {
@@ -116,6 +187,7 @@ function start(): void {
   const target = container.value
   if (!mounted || destroyed || !target || !isGiscusConfigured) return
 
+  stopRevealObserver()
   removeWidget()
   status.value = 'loading'
   target.replaceChildren()
@@ -131,13 +203,12 @@ function start(): void {
   script.setAttribute('data-mapping', 'pathname')
   script.setAttribute('data-strict', '0')
   script.setAttribute('data-reactions-enabled', '1')
-  script.setAttribute('data-emit-metadata', '0')
+  // 开启元信息消息，用于在评论区标题旁展示评论数量
+  script.setAttribute('data-emit-metadata', '1')
   script.setAttribute('data-input-position', 'bottom')
-  // 首屏主题由 index.html 内联脚本应用到 html.dark，优先按页面实际状态初始化，
-  // 避免主题 store 尚未 init 时 Giscus 先以浅色渲染
-  const isDark = document.documentElement.classList.contains('dark') || theme.isDark
-  script.setAttribute('data-theme', giscusTheme(isDark))
+  script.setAttribute('data-theme', giscusThemeUrl(currentIsDark()))
   script.setAttribute('data-lang', 'zh-CN')
+  script.setAttribute('data-loading', 'lazy')
   script.addEventListener('error', onScriptError)
   scriptEl = script
 
@@ -158,7 +229,7 @@ function retry(): void {
   start()
 }
 
-// 站点主题切换时同步 iframe 主题
+// 站点主题切换时同步 iframe 主题；不重新创建 iframe 与 Discussion
 watch(
   () => theme.isDark,
   () => {
@@ -174,31 +245,56 @@ watch(
     removeWidget()
     status.value = 'loading'
     void nextTick(() => {
-      if (mounted && !destroyed) start()
+      if (mounted && !destroyed) scheduleStart()
     })
   },
 )
 
 onMounted(() => {
   mounted = true
-  if (isGiscusConfigured) start()
+  scheduleStart()
 })
 
 onBeforeUnmount(() => {
   mounted = false
   destroyed = true
+  stopRevealObserver()
   removeWidget()
 })
 </script>
 
 <template>
-  <section class="mt-14 border-t border-line pt-10" aria-labelledby="comments-title">
+  <section
+    ref="sectionEl"
+    class="mt-14 border-t border-line pt-10"
+    aria-labelledby="comments-title"
+  >
     <div class="section-head">
       <div>
-        <p class="eyebrow">Comments</p>
+        <p class="eyebrow">03 / Discussion</p>
         <h2 id="comments-title" class="section-title">文章评论</h2>
       </div>
+      <p
+        v-if="commentCount !== null"
+        class="shrink-0 font-mono text-xs text-subtle"
+        aria-live="polite"
+      >
+        <a
+          v-if="discussionUrl"
+          :href="discussionUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-fg"
+        >
+          {{ commentCount }} 条评论
+        </a>
+        <span v-else>{{ commentCount }} 条评论</span>
+      </p>
     </div>
+
+    <p class="mt-4 text-sm leading-relaxed text-muted">
+      欢迎交流想法。使用 GitHub 账号登录后即可评论、回复与添加表情，支持 Markdown。
+    </p>
 
     <!-- 未配置：不加载 Giscus，给出明确的配置提示 -->
     <div

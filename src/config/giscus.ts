@@ -46,8 +46,3 @@ export const missingGiscusFields = giscusConfigFields.filter(
 )
 
 export const isGiscusConfigured = missingGiscusFields.length === 0
-
-/** Giscus 内置主题中与站点浅色 / 深色模式对应的主题 */
-export function giscusTheme(isDark: boolean): 'dark' | 'light' {
-  return isDark ? 'dark' : 'light'
-}

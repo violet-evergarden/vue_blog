@@ -65,7 +65,8 @@ pnpm format         # Prettier；pnpm format:check 仅检查
 
 - 评论仅出现在文章详情页，组件为 `src/components/comments/GiscusComments.vue`，基于 Giscus + GitHub Discussions（无后端、无数据库）。
 - 配置在 `src/config/giscus.ts`，从 `VITE_GISCUS_REPO`、`VITE_GISCUS_REPO_ID`、`VITE_GISCUS_CATEGORY`、`VITE_GISCUS_CATEGORY_ID` 读取（本地写 `.env`，已被忽略；线上通过 `deploy.yml` 映射的 Actions Variables 注入）；任一项缺失时不注入脚本，而是显示配置提示。
-- 评论映射使用 `data-mapping="pathname"`，每篇文章独立讨论；主题跟随 `useThemeStore().isDark`，通过 `postMessage` 发送 `{ giscus: { setConfig: { theme: 'light' | 'dark' } } }`。
+- 评论映射使用 `data-mapping="pathname"`，每篇文章独立讨论；自定义主题位于 `public/giscus/light.css` 与 `dark.css`，组件用 `window.location.origin + withBase('/giscus/...')` 拼出绝对 URL 填入 `data-theme`，并监听 `useThemeStore().isDark`，通过 `postMessage` 发送 `{ giscus: { setConfig: { theme: <url> } } }` 动态切换（不重建 iframe）。
+- 组件开启 `data-emit-metadata="1"` 读取 `discussion.totalCommentCount` 在外层标题旁显示评论数；`data-loading="lazy"` 配合 IntersectionObserver 在接近视口时才注入脚本。`plugins/giscus-theme-cors.ts` 为本地 dev/preview 的 `/giscus/*.css` 补 CORS 头（GitHub Pages 生产环境默认返回 `Access-Control-Allow-Origin: *`）。
 - 卸载或路由切换时需清理 iframe、script、监听与 `#giscus-css`；编辑该组件时保持这些清理逻辑完整。
 
 ### 路由与 404
