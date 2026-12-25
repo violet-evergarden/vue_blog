@@ -6,7 +6,7 @@
  */
 export const siteConfig = {
   /** 站点名称，用于导航栏、标题后缀 */
-  name: 'Jax',
+  name: 'BLOG',
   /** 首页标题（完整标题，不再追加站点名） */
   title: '记录技术、创造与思考',
   /** 站点简介，用于首页 SEO description */
@@ -18,7 +18,7 @@ export const siteConfig = {
   shareImage: '/images/og-cover.png',
 
   author: {
-    name: 'BLOG',
+    name: 'Jax',
     /** 头像图片（放在 public 目录下；带上部署前缀，适配 GitHub Pages 子路径） */
     avatar: `${import.meta.env.BASE_URL}images/avatar.svg`,
     /** 首页 Hero 主标题 */
