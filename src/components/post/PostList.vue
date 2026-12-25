@@ -21,7 +21,9 @@ withDefaults(
 <template>
   <div
     v-if="posts.length > 0"
-    :class="variant === 'row' ? 'space-y-4' : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'"
+    :class="
+      variant === 'row' ? 'space-y-5 md:space-y-6' : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
+    "
   >
     <PostCard v-for="post in posts" :key="post.slug" :post="post" :variant="variant" />
   </div>

@@ -3,10 +3,14 @@ import { computed, ref, watch } from 'vue'
 import type { PostMeta } from '@/types/post'
 import { withBase } from '@/utils/format'
 
-const props = withDefaults(defineProps<{ post: PostMeta; eager?: boolean; rounded?: boolean }>(), {
-  eager: false,
-  rounded: false,
-})
+const props = withDefaults(
+  defineProps<{ post: PostMeta; eager?: boolean; rounded?: boolean; fill?: boolean }>(),
+  {
+    eager: false,
+    rounded: false,
+    fill: false,
+  },
+)
 
 /** 没有封面或封面加载失败时使用按 slug 决定的渐变底色，保证同类文章风格稳定 */
 const variant = computed(() => {
@@ -25,7 +29,13 @@ watch(
 </script>
 
 <template>
-  <div class="post-card__cover" :class="rounded ? 'rounded-[12px] border border-line' : ''">
+  <div
+    class="post-card__cover"
+    :class="{
+      'post-card__cover--fill': fill,
+      'rounded-[12px] border border-line': rounded,
+    }"
+  >
     <img
       v-if="post.cover && !imageFailed"
       :src="withBase(post.cover)"

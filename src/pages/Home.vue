@@ -141,7 +141,7 @@ const tagNames = computed(() => tags.map((tag) => tag.name))
             </RouterLink>
           </div>
 
-          <PostList :posts="latest" variant="row" class="mt-8" />
+          <PostList :posts="latest" variant="row" class="mt-6 sm:mt-7" />
         </div>
 
         <aside class="space-y-10 lg:col-span-4">

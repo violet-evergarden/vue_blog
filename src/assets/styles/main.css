@@ -217,6 +217,52 @@
     @apply size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03];
   }
 
+  /* 横向文章卡片（首页最新文章）：移动端上图下文，md 起左图右文 */
+  .post-card__media {
+    @apply relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-raised;
+  }
+
+  /* 填满媒体容器的封面：图片尺寸不参与卡片高度计算，避免出现异常留白 */
+  .post-card__cover--fill {
+    @apply absolute inset-0 size-full;
+    aspect-ratio: auto;
+  }
+
+  .post-card__body {
+    @apply flex min-w-0 flex-1 flex-col p-5 lg:p-6;
+  }
+
+  .post-card__title--row {
+    @apply line-clamp-2 text-lg leading-snug sm:text-xl;
+  }
+
+  .post-card__excerpt {
+    @apply line-clamp-2 text-sm leading-relaxed text-muted;
+    min-height: 3.25em;
+  }
+
+  .post-card--row:hover {
+    box-shadow: var(--pop-shadow);
+  }
+
+  @media (min-width: 768px) {
+    .post-card--row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .post-card--row .post-card__media {
+      aspect-ratio: auto;
+      width: 30%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .post-card--row .post-card__media {
+      width: 32%;
+    }
+  }
+
   .post-card__title {
     @apply text-lg leading-snug font-semibold tracking-tight transition-colors group-hover:text-accent;
   }
