@@ -46,14 +46,14 @@ main {
   --color-btn-active-bg: #2b2d33;
   --color-btn-active-border: rgba(255, 255, 255, 0.26);
   --color-btn-selected-bg: #24262b;
-  --color-btn-primary-text: #17171a;
-  --color-btn-primary-bg: #fb923c;
-  --color-btn-primary-border: #fb923c;
+  --color-btn-primary-text: #151619;
+  --color-btn-primary-bg: #ecebe8;
+  --color-btn-primary-border: #ecebe8;
   --color-btn-primary-shadow: 0 0 transparent;
   --color-btn-primary-inset-shadow: 0 0 transparent;
-  --color-btn-primary-hover-bg: #fba55c;
-  --color-btn-primary-hover-border: #fba55c;
-  --color-btn-primary-selected-bg: #f08a2e;
+  --color-btn-primary-hover-bg: #f6f5f1;
+  --color-btn-primary-hover-border: #f6f5f1;
+  --color-btn-primary-selected-bg: #dedcd6;
   --color-btn-primary-selected-shadow: 0 0 transparent;
   --color-btn-primary-disabled-text: rgba(23, 23, 26, 0.55);
   --color-btn-primary-disabled-bg: rgba(251, 146, 60, 0.45);
@@ -117,21 +117,32 @@ body {
   font-family: var(--font-family-sans);
 }
 
+/* ---------- 顶部：表情反应与评论头 ---------- */
 #__next main .gsc-main {
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 #__next main .gsc-reactions {
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
-  padding-bottom: 0.25rem;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding-bottom: 0;
+}
+
+#__next main .gsc-reactions > div {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  margin-top: 0;
+  gap: 0.35rem;
 }
 
 #__next main .gsc-reactions-count {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: var(--color-fg-muted);
+  color: var(--color-fg-subtle);
 }
 
 #__next main .gsc-reactions-count a {
@@ -140,20 +151,22 @@ body {
 }
 
 #__next main .gsc-comments {
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 #__next main .gsc-header {
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  padding-bottom: 0.25rem;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0 0 0.65rem;
+  border-bottom: 1px solid var(--color-border-muted);
 }
 
 #__next main .gsc-comments-count,
 #__next main .gsc-replies-count,
 #__next main .gsc-comments-count-separator {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--color-fg-muted);
 }
@@ -168,7 +181,7 @@ body {
 }
 
 #__next main .gsc-header em {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-style: normal;
   color: var(--color-fg-subtle);
 }
@@ -178,28 +191,33 @@ body {
 }
 
 #__next main .gsc-right-header {
-  padding: 2px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 999px;
+  gap: 0.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
 }
 
 #__next main .gsc-right-header .BtnGroup-item {
   padding: 0;
+  border: 0;
   border-radius: 999px;
   background: transparent;
 }
 
 #__next main .gsc-right-header .BtnGroup-item--selected {
-  border-color: transparent;
+  border: 0;
   background: var(--color-canvas-subtle);
 }
 
 #__next main .gsc-right-header .btn {
-  padding: 0.2rem 0.65rem;
+  padding: 0.15rem 0.55rem;
+  border: 0;
   border-radius: 999px;
-  font-size: 0.75rem;
-  color: var(--color-fg-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-fg-subtle);
+  background: transparent;
 }
 
 #__next main .gsc-right-header .BtnGroup-item--selected .btn {
@@ -207,104 +225,178 @@ body {
   background: transparent;
 }
 
+/* ---------- 评论列表：无卡片、细线分隔 ---------- */
 #__next main .gsc-timeline {
-  gap: 1.25rem;
+  gap: 0;
 }
 
-/* ---------- 评论卡片 ---------- */
+#__next main .gsc-timeline > .gsc-comment {
+  padding: 1.15rem 0;
+}
+
+#__next main .gsc-timeline > .gsc-comment:first-child {
+  padding-top: 0.15rem;
+}
+
+#__next main .gsc-timeline > .gsc-comment:last-child {
+  padding-bottom: 0;
+}
+
+#__next main .gsc-timeline > .gsc-comment + .gsc-comment {
+  border-top: 1px solid var(--color-border-muted);
+}
+
 #__next main .gsc-comment > div {
-  border-color: var(--color-border-muted);
-  border-radius: 12px;
-  background-color: var(--color-canvas-default);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 #__next main .gsc-comment-header {
-  padding: 0.85rem 1rem 0.25rem;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0 0.35rem;
 }
 
 #__next main .gsc-comment-author {
-  gap: 0.55rem;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+}
+
+#__next main .gsc-comment-author-avatar {
+  gap: 0.5rem;
 }
 
 #__next main .gsc-comment-author-avatar img {
-  width: 32px;
-  height: 32px;
-  margin-right: 0.25rem;
+  width: 34px;
+  height: 34px;
+  margin-right: 0.15rem;
   border: 1px solid var(--color-border-muted);
   border-radius: 999px;
 }
 
-#__next main .gsc-comment-author .link-primary,
-#__next main .gsc-reply-author .link-primary {
+#__next main .gsc-comment-author .link-primary {
+  font-size: 0.875rem;
   font-weight: 600;
+  color: var(--color-fg-default);
+  text-decoration: none;
 }
 
-#__next main .gsc-comment-author .link-secondary,
-#__next main .gsc-reply-author .link-secondary {
+#__next main .gsc-reply-author .link-primary {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-fg-default);
+  text-decoration: none;
+}
+
+#__next main .gsc-comment-author .link-primary:hover,
+#__next main .gsc-reply-author .link-primary:hover {
+  color: var(--color-accent-fg);
+}
+
+#__next main .gsc-comment-author > .link-secondary,
+#__next main .gsc-reply-author > .link-secondary {
   font-size: 0.75rem;
   color: var(--color-fg-subtle);
   text-decoration: none;
 }
 
-#__next main .gsc-comment-author .link-secondary:hover,
-#__next main .gsc-reply-author .link-secondary:hover {
+#__next main .gsc-comment-author > .link-secondary:hover,
+#__next main .gsc-reply-author > .link-secondary:hover {
   color: var(--color-fg-muted);
   text-decoration: none;
 }
 
-#__next main .gsc-comment-content {
-  padding: 0.25rem 1rem 0.5rem;
+#__next main .gsc-comment-author > div,
+#__next main .gsc-reply-author > div {
+  display: inline-flex;
+  align-items: center;
 }
 
-#__next main .gsc-comment-footer {
-  margin: 0 0 0.7rem;
-  padding: 0 1rem;
+#__next main .gsc-comment-author .color-box-border-info,
+#__next main .gsc-reply-author .color-box-border-info {
+  padding: 0 0.4rem;
+  border-color: var(--color-border-muted);
+  border-radius: 999px;
+  color: var(--color-fg-subtle);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+#__next main .gsc-comment-content {
+  padding: 0.1rem 0 0.55rem;
+}
+
+#__next main .gsc-comment-footer,
+#__next main .gsc-reply-footer {
   align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
 }
 
 #__next main .gsc-comment-reactions {
   justify-content: flex-start;
   margin-left: 0;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
 #__next main .gsc-comment-replies-count,
 #__next main .gsc-comment-replies-count span {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: var(--color-fg-subtle);
 }
 
-/* ---------- 回复区域 ---------- */
+/* ---------- 回复区域：透明背景 + 左侧 2px 细线 ---------- */
 #__next main .gsc-replies {
-  border-color: var(--color-border-muted);
-  border-radius: 0 0 11px 11px;
-  background-color: var(--color-canvas-subtle);
+  margin: 0.35rem 0 0 0.15rem;
+  padding: 0.1rem 0 0 1rem;
+  border: 0;
+  border-left: 2px solid var(--color-border-default);
+  border-radius: 0;
+  background: transparent;
+}
+
+#__next main .gsc-replies .gsc-tl-line {
+  display: none;
 }
 
 #__next main .gsc-reply {
-  padding: 0.85rem 1rem 0.4rem;
+  padding: 0.55rem 0 0.35rem;
+}
+
+#__next main .gsc-reply:first-child {
+  padding-top: 0.35rem;
 }
 
 #__next main .gsc-reply-header {
-  margin-bottom: 0.35rem;
-  padding: 0.15rem 0 0;
-  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+  padding: 0;
+  gap: 0.45rem;
 }
 
 #__next main .gsc-reply-author {
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 #__next main .gsc-reply-author-avatar img {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border: 1px solid var(--color-border-muted);
   border-radius: 999px;
 }
 
+#__next main .gsc-reply .ml-2 {
+  margin-left: 0.45rem;
+}
+
 #__next main .gsc-reply-content {
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.75;
 }
 
 #__next main .gsc-reply-footer {
@@ -312,62 +404,108 @@ body {
 }
 
 #__next main .gsc-reply-reactions {
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
-/* ---------- 评论输入框 ---------- */
-#__next main .gsc-comment-box:not(.gsc-comment-box-is-reply) {
+#__next main .gsc-reply-box {
+  margin-top: 0.35rem;
+  padding: 0.45rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-muted);
+  border-radius: 0;
+  background: transparent;
+}
+
+#__next main .gsc-reply-box button {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--color-fg-subtle);
+  font-size: 0.75rem;
+}
+
+#__next main .gsc-reply-box button:hover {
+  border-color: var(--color-border-default);
+  color: var(--color-fg-muted);
+}
+
+#__next main .gsc-reply-box button:focus-visible {
+  border-color: var(--color-accent-muted);
+  box-shadow: 0 0 0 2px var(--color-accent-subtle);
+}
+
+/* ---------- 评论编辑器：主输入框与回复编辑器 ---------- */
+#__next main .gsc-comment-box {
   overflow: hidden;
-  border-color: var(--color-border-muted);
-  border-radius: 12px;
-  background-color: var(--color-canvas-default);
+  border-radius: 10px;
+  background-color: transparent;
+}
+
+#__next main .gsc-comment-box:not(.gsc-comment-box-is-reply) {
+  border: 1px solid var(--color-border-default);
+}
+
+#__next main .gsc-comment-box-is-reply {
+  margin-top: 0.5rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 10px;
 }
 
 #__next main .gsc-comment-box-tabs {
-  padding: 0 0.5rem;
-  border-bottom-color: var(--color-border-muted);
-  background-color: var(--color-canvas-subtle);
+  padding: 0 0.4rem;
+  border-bottom: 1px solid var(--color-border-muted);
+  border-radius: 0;
+  background-color: transparent;
+}
+
+#__next main .gsc-comment .gsc-comment-box-tabs {
+  border-top: 0;
+  border-radius: 10px 10px 0 0;
 }
 
 #__next main .gsc-comment-box-tabs > div {
-  margin-top: 0.45rem;
-  margin-bottom: -1px;
+  margin: 0.2rem 0 0;
 }
 
 #__next main .gsc-comment-box-tabs button {
-  padding: 0.4rem 0.9rem;
-  border-color: transparent;
-  border-radius: 8px 8px 0 0;
-  font-size: 0.8125rem;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.75rem;
   font-weight: 500;
+  color: var(--color-fg-subtle);
 }
 
 #__next main .gsc-comment-box-tabs button.color-bg-canvas {
-  border-color: var(--color-border-muted);
-  background-color: var(--color-canvas-default);
+  border: 0;
+  background-color: transparent;
+  color: var(--color-fg-default);
+  box-shadow: inset 0 -2px 0 var(--color-accent-emphasis);
 }
 
 #__next main .gsc-comment-box-md-toolbar {
-  margin: 0.35rem 0.5rem 0;
+  margin: 0.15rem 0.15rem 0;
 }
 
 #__next main .gsc-toolbar-item {
-  padding: 0.3rem;
+  padding: 0.25rem;
   border-radius: 6px;
+  color: var(--color-fg-subtle);
 }
 
 #__next main .gsc-toolbar-item:hover,
 #__next main .gsc-toolbar-item:focus {
-  background-color: var(--color-canvas-default);
-  color: var(--color-accent-fg);
+  background-color: var(--color-canvas-subtle);
+  color: var(--color-fg-muted);
 }
 
 #__next main .gsc-comment-box-main {
-  margin: 0.65rem 0.75rem;
+  margin: 0.5rem 0.6rem 0.35rem;
 }
 
 #__next main .gsc-comment-box-write {
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 #__next main .gsc-comment-box-write:focus-within {
@@ -375,17 +513,23 @@ body {
 }
 
 #__next main .gsc-comment-box-textarea {
-  padding: 0.7rem 0.85rem;
+  min-height: 68px;
+  max-height: 320px;
+  padding: 0.55rem 0.7rem;
   border: 1px solid var(--color-border-default);
   border-bottom-style: solid;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
   background-color: var(--color-canvas-inset);
   color: var(--color-fg-default);
   font-family: var(--font-family-sans);
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   line-height: 1.65;
   caret-color: var(--color-accent-emphasis);
   box-shadow: none;
+  transition:
+    min-height 0.18s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 #__next main .gsc-comment-box-textarea::placeholder {
@@ -393,61 +537,68 @@ body {
 }
 
 #__next main .gsc-comment-box-textarea:focus {
+  min-height: 92px;
   border-color: var(--color-accent-muted);
   background-color: var(--color-canvas-default);
   box-shadow: 0 0 0 2px var(--color-accent-subtle);
 }
 
 #__next main .gsc-comment-box-textarea-extras {
-  padding: 0.4rem 0.7rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--color-border-default);
   border-top: 0;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 8px 8px;
   background-color: var(--color-canvas-inset);
 }
 
 #__next main .gsc-comment-box-markdown-hint {
   color: var(--color-fg-subtle);
+  line-height: 1;
+}
+
+#__next main .gsc-comment-box-markdown-hint svg {
+  width: 14px;
+  height: 14px;
 }
 
 #__next main .gsc-comment-box-preview {
-  border-color: var(--color-border-muted);
-  border-radius: 10px;
+  min-height: 68px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 8px;
   background-color: var(--color-canvas-inset);
 }
 
 #__next main .gsc-comment-box-bottom {
-  margin: 0.65rem 0.75rem 0.75rem;
+  margin: 0.35rem 0.6rem 0.55rem;
 }
 
 #__next main .gsc-comment-box-buttons {
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 #__next main .gsc-comment-box-buttons .btn {
   margin-left: 0;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.75rem;
 }
 
-#__next main .gsc-reply-box {
-  padding: 0.65rem 1rem;
-  border-color: var(--color-border-muted);
-  background-color: var(--color-canvas-subtle);
+#__next main .gsc-comment-box-buttons .btn-primary svg {
+  margin-right: 0.35rem;
 }
 
-#__next main .gsc-reply-box button {
-  border-color: var(--color-border-muted);
-  border-radius: 8px;
-  background-color: transparent;
-  font-size: 0.8125rem;
-  color: var(--color-fg-muted);
+#__next main .gsc-comment-box-bottom > button.link-secondary {
+  font-size: 0.75rem;
+  color: var(--color-fg-subtle);
+  text-decoration: none;
 }
 
-/* ---------- 按钮 ---------- */
+/* ---------- 按钮与表情：降低视觉权重 ---------- */
 #__next main .btn {
-  padding: 0.45rem 1rem;
+  padding: 0.4rem 0.9rem;
   border-radius: 999px;
   font-family: var(--font-family-sans);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
   box-shadow: none;
@@ -461,22 +612,30 @@ body {
   outline-offset: 2px;
 }
 
-/* ---------- 表情反应 ---------- */
 #__next main .gsc-social-reaction-summary-item {
-  height: 28px;
-  padding: 0 0.6rem;
-  border-color: var(--color-border-muted);
+  height: 24px;
+  padding: 0 0.5rem;
+  border-color: transparent;
   border-radius: 999px;
   background-color: transparent;
-  color: var(--color-fg-muted);
+  color: var(--color-fg-subtle);
+  font-size: 0.6875rem;
+  line-height: 1;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
     color 0.15s ease;
 }
 
+#__next main .gsc-reactions .gsc-social-reaction-summary-item {
+  height: 26px;
+  padding: 0 0.55rem;
+  border-color: var(--color-border-muted);
+}
+
 #__next main .gsc-social-reaction-summary-item:hover:enabled {
-  border-color: var(--color-border-default);
+  border-color: var(--color-border-muted);
+  background-color: var(--color-canvas-subtle);
   color: var(--color-fg-default);
 }
 
@@ -491,28 +650,41 @@ body {
   background-color: var(--color-social-reaction-bg-reacted-hover);
 }
 
+#__next main .gsc-direct-reaction-button-emoji {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 #__next main .gsc-reactions-button {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-border-muted);
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
   border-radius: 999px;
   background-color: transparent;
+  color: var(--color-fg-subtle);
+}
+
+#__next main .gsc-reactions .gsc-reactions-button {
+  width: 26px;
+  height: 26px;
+  border-color: var(--color-border-muted);
 }
 
 #__next main .gsc-reactions-button:hover {
-  border-color: var(--color-border-default);
-  color: var(--color-accent-fg);
+  border-color: var(--color-border-muted);
+  background-color: var(--color-canvas-subtle);
+  color: var(--color-fg-muted);
 }
 
 #__next main .gsc-reactions-popover {
   border-color: var(--color-border-muted);
-  border-radius: 12px;
+  border-radius: 10px;
   background-color: var(--color-canvas-overlay);
   box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.35);
 }
 
 #__next main .gsc-emoji-button {
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 /* ---------- 加载与分页 ---------- */
@@ -557,7 +729,7 @@ body {
 #__next main .markdown blockquote,
 #__next main .markdown pre,
 #__next main .markdown table {
-  margin-bottom: 0.9em;
+  margin-bottom: 0.8em;
 }
 
 #__next main .markdown a {
@@ -643,36 +815,59 @@ body {
 
 /* ---------- 窄屏适配 ---------- */
 @media (max-width: 480px) {
-  #__next main .gsc-comment-header {
-    padding: 0.75rem 0.85rem 0.25rem;
-    gap: 0.4rem;
+  #__next main .gsc-main {
+    gap: 0.85rem;
   }
 
-  #__next main .gsc-comment-content {
-    padding: 0.25rem 0.85rem 0.4rem;
+  #__next main .gsc-comment-header {
+    gap: 0.35rem;
+    padding-bottom: 0.3rem;
+  }
+
+  #__next main .gsc-comment-author {
+    gap: 0.2rem 0.45rem;
+  }
+
+  #__next main .gsc-comment-author-avatar img {
+    width: 32px;
+    height: 32px;
   }
 
   #__next main .gsc-comment-footer {
-    padding: 0 0.85rem;
+    gap: 0.35rem;
+  }
+
+  #__next main .gsc-replies {
+    margin-left: 0;
+    padding-left: 0.65rem;
   }
 
   #__next main .gsc-reply {
-    padding: 0.75rem 0.75rem 0.3rem;
+    padding: 0.5rem 0 0.25rem;
   }
 
-  #__next main .gsc-tl-line {
-    left: 26px;
+  #__next main .gsc-reply-author-avatar img {
+    width: 24px;
+    height: 24px;
+  }
+
+  #__next main .gsc-reply .ml-2 {
+    margin-left: 0.4rem;
   }
 
   #__next main .gsc-comment-box-main {
-    margin: 0.55rem 0.6rem;
+    margin: 0.45rem 0.5rem 0.3rem;
   }
 
   #__next main .gsc-comment-box-bottom {
-    margin: 0.55rem 0.6rem 0.65rem;
+    margin: 0.3rem 0.5rem 0.45rem;
   }
 
-  #__next main .gsc-header {
-    row-gap: 0.4rem;
+  #__next main .gsc-comment-box-textarea {
+    min-height: 64px;
+  }
+
+  #__next main .gsc-comment-box-textarea:focus {
+    min-height: 86px;
   }
 }
