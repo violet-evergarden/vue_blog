@@ -118,8 +118,12 @@ async function copyLink(): Promise<void> {
       -->
       <div class="container-page pt-10 sm:pt-14">
         <div
-          class="mx-auto grid max-w-[50rem] gap-x-12"
-          :class="toc.length > 0 ? 'xl:max-w-[68rem] xl:grid-cols-[minmax(0,50rem)_15rem]' : ''"
+          class="mx-auto grid max-w-[var(--reading-width)] gap-x-12"
+          :class="
+            toc.length > 0
+              ? 'xl:max-w-[var(--reading-width-with-toc)] xl:grid-cols-[minmax(0,var(--reading-width))_15rem]'
+              : ''
+          "
         >
           <header class="min-w-0 pb-10 sm:pb-12">
             <RouterLink

@@ -47,6 +47,13 @@
   --pop-shadow: 0 2px 4px rgba(23, 23, 26, 0.05), 0 24px 48px -12px rgba(23, 23, 26, 0.2);
   --header-bg: rgba(250, 249, 247, 0.82);
   --code-bg: #f5f4f1;
+
+  /* 布局与圆角 Token */
+  --content-width: 72rem;
+  --reading-width: 50rem;
+  --reading-width-with-toc: 68rem;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
 }
 
 .dark {
@@ -108,7 +115,8 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full px-5 sm:px-8;
+    max-width: var(--content-width);
   }
 
   /* 等宽小标签：用于栏目序号、日期等元信息 */
@@ -133,7 +141,8 @@
   }
 
   .card {
-    @apply rounded-2xl border border-line bg-surface shadow-card;
+    @apply border border-line bg-surface shadow-card;
+    border-radius: var(--radius-card);
   }
 
   /* 按钮 */

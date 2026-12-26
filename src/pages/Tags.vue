@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import EmptyState from '@/components/common/EmptyState.vue'
 import PostList from '@/components/post/PostList.vue'
 import { useSeo } from '@/composables/useSeo'
 import { getPostsByTag, posts, tags } from '@/utils/posts'
@@ -15,6 +16,7 @@ const route = useRoute()
 const router = useRouter()
 
 const selected = computed(() => (typeof route.query.tag === 'string' ? route.query.tag : ''))
+const selectedTag = computed(() => tags.find((tag) => tag.name === selected.value))
 const selectedPosts = computed(() => (selected.value ? getPostsByTag(selected.value) : []))
 
 /** 文章数量越多的标签字号越大 */
@@ -50,14 +52,14 @@ function toggle(name: string): void {
       </button>
     </div>
 
-    <section v-if="selected" class="mt-14">
+    <section v-if="selectedTag" class="mt-14">
       <div class="section-head">
         <div>
           <p class="eyebrow">Tag</p>
           <h2 class="section-title">
-            # {{ selected }}
+            # {{ selectedTag.name }}
             <span class="ml-2 font-mono text-base font-normal text-subtle">
-              {{ selectedPosts.length }}
+              {{ selectedTag.count }}
             </span>
           </h2>
         </div>
@@ -67,5 +69,20 @@ function toggle(name: string): void {
       </div>
       <PostList :posts="selectedPosts" class="mt-8" />
     </section>
+
+    <EmptyState
+      v-else-if="selected"
+      class="mt-14"
+      title="标签不存在"
+      :description="`没有找到 # ${selected} 标签对应的文章。`"
+    >
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        @click="router.replace({ query: {} })"
+      >
+        查看全部标签
+      </button>
+    </EmptyState>
   </div>
 </template>

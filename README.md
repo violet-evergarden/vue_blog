@@ -7,8 +7,9 @@
 ## 特性
 
 - **内容与代码分离**：新增文章只需要在 `src/content/posts/` 下放一个 `.md` 文件，文章列表、分类、标签、搜索索引、目录、站点地图都会自动生成。
-- **阅读体验优先**：正文限宽、标题锚点、吸顶目录与滚动高亮、代码高亮与一键复制、表格横向滚动、图片点击放大、阅读进度条、上一篇 / 下一篇、相关文章。
-- **纯前端全文搜索**：搜索索引在构建时生成，`Ctrl/Cmd + K` 打开，支持键盘导航与关键词高亮，不依赖任何外部搜索服务。
+- **阅读体验优先**：正文限宽、标题锚点、吸顶目录与滚动高亮、代码高亮与一键复制、表格横向滚动、图片点击放大（支持键盘操作）、文章小结、阅读进度条、上一篇 / 下一篇、相关文章。
+- **纯前端全文搜索**：搜索索引在构建时生成，`Ctrl/Cmd + K` 打开，支持键盘导航、关键词高亮、搜索结果历史与标题优先匹配，不依赖任何外部搜索服务。
+- **项目展示**：`/projects` 页面由 `src/config/projects.ts` 统一管理，展示真实项目、截图、技术栈与相关链接。
 - **深色模式**：浅色为默认主题，状态保存到 `localStorage`，首屏无闪烁。
 - **SEO**：每篇文章独立 HTML、Title、Description、Open Graph、Twitter Card、canonical、JSON-LD，自动生成 `sitemap.xml`、`rss.xml`、`robots.txt`。
 - **性能**：路由懒加载、每篇文章独立 chunk、Markdown 与代码高亮在构建期完成（markdown-it 和 highlight.js 不进入浏览器包）、字体自托管。
@@ -43,7 +44,7 @@ pnpm preview      # 预览构建产物 http://localhost:4173
 ├── .github/workflows/deploy.yml # 推送到 master 后构建并发布到 GitHub Pages
 ├── public/                      # 静态资源（原样复制到 dist）
 │   ├── giscus/                  # Giscus 自定义主题（light.css / dark.css）
-│   ├── images/                  # 头像、封面图、文章配图、分享图
+│   ├── images/                  # 头像、封面图、文章配图、分享图、项目截图
 │   ├── favicon.svg / favicon.ico
 ├── plugins/                     # 构建期插件（Node.js 环境）
 │   ├── blog-content.ts          # Markdown 内容系统：元数据虚拟模块 + 正文转换
@@ -60,15 +61,16 @@ pnpm preview      # 预览构建产物 http://localhost:4173
 │   ├── composables/             # useSeo、useScrollY、useTocActive、useMounted
 │   ├── config/site.ts           # 站点配置（个人信息、导航、社交链接）
 │   ├── config/giscus.ts         # Giscus 评论配置（环境变量读取与校验）
+│   ├── config/projects.ts       # 项目数据（Projects 页面）
 │   ├── content/                 # 内容
 │   │   ├── posts/*.md           # 文章
 │   │   └── about.md             # 关于页面
 │   ├── layouts/DefaultLayout.vue
-│   ├── pages/                   # 页面（Home / Posts / PostDetail / Categories / Tags / About / NotFound）
+│   ├── pages/                   # 页面（Home / Posts / PostDetail / Categories / Tags / Projects / About / NotFound）
 │   ├── router/index.ts
 │   ├── stores/                  # Pinia：主题、界面状态
 │   ├── types/                   # 类型定义
-│   ├── utils/                   # 文章数据访问、搜索、格式化、结构化数据
+│   ├── utils/                   # 文章数据访问、搜索、格式化、结构化数据、滚动锁
 │   ├── App.vue / main.ts        # 客户端入口
 │   └── entry-server.ts          # SSR 入口（仅构建期使用）
 ├── .env.example                 # 环境变量模板
