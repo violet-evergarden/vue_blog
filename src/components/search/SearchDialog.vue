@@ -6,6 +6,7 @@ import { useMounted } from '@/composables/useMounted'
 import { useUiStore } from '@/stores/ui'
 import type { SearchDocument, SearchResult } from '@/types/search'
 import { formatDotDate, postPath, withBase } from '@/utils/format'
+import { lockBodyScroll, unlockBodyScroll } from '@/utils/scroll-lock'
 import { searchPosts, splitKeywords } from '@/utils/search'
 import HighlightText from './HighlightText.vue'
 
@@ -21,6 +22,10 @@ const query = ref('')
 const documents = ref<SearchDocument[]>([])
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
 const activeIndex = ref(0)
+const history = ref<string[]>([])
+
+const HISTORY_KEY = 'blog-search-history'
+const HISTORY_LIMIT = 5
 
 const keywords = computed(() => splitKeywords(query.value))
 const hasQuery = computed(() => keywords.value.length > 0)
@@ -39,6 +44,19 @@ const suggestions = computed<SearchResult[]>(() =>
 const items = computed(() => (hasQuery.value ? results.value : suggestions.value))
 
 let previousFocus: HTMLElement | null = null
+let scrollLocked = false
+
+function lockScroll(): void {
+  if (scrollLocked) return
+  scrollLocked = true
+  lockBodyScroll()
+}
+
+function unlockScroll(): void {
+  if (!scrollLocked) return
+  scrollLocked = false
+  unlockBodyScroll()
+}
 
 /** 搜索索引是独立文件，首次打开弹窗时才加载 */
 async function loadIndex(): Promise<void> {
@@ -54,7 +72,56 @@ async function loadIndex(): Promise<void> {
   }
 }
 
+function loadHistory(): void {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    if (Array.isArray(parsed)) {
+      history.value = parsed
+        .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+        .slice(0, HISTORY_LIMIT)
+    }
+  } catch {
+    history.value = []
+  }
+}
+
+function persistHistory(): void {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.value))
+  } catch {
+    // 隐私模式或存储不可用时忽略
+  }
+}
+
+function rememberQuery(raw: string): void {
+  const value = raw.trim()
+  if (!value) return
+  history.value = [value, ...history.value.filter((item) => item !== value)].slice(0, HISTORY_LIMIT)
+  persistHistory()
+}
+
+function applyHistory(value: string): void {
+  query.value = value
+  void nextTick(() => input.value?.focus())
+}
+
+function clearHistory(): void {
+  history.value = []
+  try {
+    localStorage.removeItem(HISTORY_KEY)
+  } catch {
+    // 忽略
+  }
+}
+
+function onResultClick(): void {
+  rememberQuery(query.value)
+  ui.closeSearch()
+}
+
 function openResult(slug: string): void {
+  rememberQuery(query.value)
   ui.closeSearch()
   void router.push(postPath(slug))
 }
@@ -126,13 +193,14 @@ watch(
   async (open) => {
     if (open) {
       previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-      document.body.style.overflow = 'hidden'
+      loadHistory()
+      lockScroll()
       window.addEventListener('keydown', onKeydown)
       void loadIndex()
       await nextTick()
       input.value?.focus()
     } else {
-      document.body.style.overflow = ''
+      unlockScroll()
       window.removeEventListener('keydown', onKeydown)
       query.value = ''
       activeIndex.value = 0
@@ -148,7 +216,7 @@ watch(query, () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  document.body.style.overflow = ''
+  unlockScroll()
 })
 </script>
 
@@ -179,6 +247,8 @@ onBeforeUnmount(() => {
               autocapitalize="off"
               spellcheck="false"
               role="combobox"
+              aria-label="搜索文章"
+              aria-haspopup="listbox"
               aria-expanded="true"
               aria-controls="search-results"
               :aria-activedescendant="items.length > 0 ? `search-result-${activeIndex}` : undefined"
@@ -190,6 +260,31 @@ onBeforeUnmount(() => {
               @click="ui.closeSearch()"
             >
               ESC
+            </button>
+          </div>
+
+          <div
+            v-if="!hasQuery && history.length > 0"
+            class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5"
+          >
+            <span class="font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">
+              最近搜索
+            </span>
+            <button
+              v-for="item in history"
+              :key="item"
+              type="button"
+              class="tag-chip"
+              @click="applyHistory(item)"
+            >
+              {{ item }}
+            </button>
+            <button
+              type="button"
+              class="ml-auto text-xs text-subtle transition-colors hover:text-fg"
+              @click="clearHistory"
+            >
+              清除
             </button>
           </div>
 
@@ -226,7 +321,7 @@ onBeforeUnmount(() => {
                 :aria-selected="index === activeIndex"
                 class="search-item"
                 :class="{ 'is-active': index === activeIndex }"
-                @click="ui.closeSearch()"
+                @click="onResultClick"
                 @mousemove="activeIndex = index"
               >
                 <div class="flex items-center gap-2 font-mono text-xs text-subtle">

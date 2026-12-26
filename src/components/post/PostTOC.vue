@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TocItem } from '@/types/post'
 
-defineProps<{ items: TocItem[]; activeId: string }>()
+const props = defineProps<{ items: TocItem[]; activeId: string }>()
 
 const emit = defineEmits<{ navigate: [id: string] }>()
 
-/** 最小层级，用于计算缩进（目录只包含 2 ~ 4 级标题） */
-function indent(item: TocItem, items: TocItem[]): number {
-  const minLevel = items.reduce((min, current) => Math.min(min, current.level), item.level)
-  return item.level - minLevel
+/** 目录只包含 2 ~ 4 级标题，取最小层级做缩进基准 */
+const minLevel = computed(() => {
+  const first = props.items[0]
+  if (!first) return 0
+  return props.items.reduce((min, current) => Math.min(min, current.level), first.level)
+})
+
+function indent(item: TocItem): number {
+  return item.level - minLevel.value
 }
 </script>
 
@@ -19,7 +25,7 @@ function indent(item: TocItem, items: TocItem[]): number {
       <li
         v-for="item in items"
         :key="item.id"
-        :style="{ paddingLeft: `${indent(item, items) * 0.875 + 0.875}rem` }"
+        :style="{ paddingLeft: `${indent(item) * 0.875 + 0.875}rem` }"
       >
         <a
           :href="`#${encodeURIComponent(item.id)}`"

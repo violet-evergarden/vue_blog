@@ -5,6 +5,9 @@
  * 浏览器端只需要展示字符串，因此 markdown-it 与 highlight.js
  * 都不会进入客户端 bundle。
  */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import hljs from 'highlight.js'
 import MarkdownItCallable, {
   type Env,
@@ -152,6 +155,127 @@ function tokensToText(tokens: Token[]): string {
   return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
+interface ImageSize {
+  width: number
+  height: number
+}
+
+const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url))
+const imageSizeCache = new Map<string, ImageSize | null>()
+
+function positiveSize(width: number, height: number): ImageSize | null {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null
+  return { width: Math.round(width), height: Math.round(height) }
+}
+
+function readSvgSize(text: string): ImageSize | null {
+  const viewBox =
+    /viewBox\s*=\s*["']\s*[-+\d.eE]+\s+[-+\d.eE]+\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s*["']/i.exec(text)
+  if (viewBox?.[1] && viewBox[2]) {
+    const size = positiveSize(Number(viewBox[1]), Number(viewBox[2]))
+    if (size) return size
+  }
+  const width = /\bwidth\s*=\s*["'](\d+(?:\.\d+)?)(?:px)?["']/i.exec(text)?.[1]
+  const height = /\bheight\s*=\s*["'](\d+(?:\.\d+)?)(?:px)?["']/i.exec(text)?.[1]
+  if (width && height) return positiveSize(Number(width), Number(height))
+  return null
+}
+
+function readPngSize(buf: Buffer): ImageSize | null {
+  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null
+  return positiveSize(buf.readUInt32BE(16), buf.readUInt32BE(20))
+}
+
+function readGifSize(buf: Buffer): ImageSize | null {
+  if (buf.length < 10 || buf.toString('ascii', 0, 3) !== 'GIF') return null
+  return positiveSize(buf.readUInt16LE(6), buf.readUInt16LE(8))
+}
+
+function readJpegSize(buf: Buffer): ImageSize | null {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null
+  let offset = 2
+  while (offset + 9 < buf.length) {
+    if (buf[offset] !== 0xff) {
+      offset += 1
+      continue
+    }
+    let marker = buf[offset + 1]
+    while (marker === 0xff && offset + 2 < buf.length) {
+      offset += 1
+      marker = buf[offset + 1]
+    }
+    if (marker === undefined) break
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      offset += 2
+      continue
+    }
+    if (offset + 4 > buf.length) break
+    const length = buf.readUInt16BE(offset + 2)
+    if (length < 2) break
+    const isSof =
+      marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc
+    if (isSof) {
+      if (offset + 9 > buf.length) break
+      return positiveSize(buf.readUInt16BE(offset + 7), buf.readUInt16BE(offset + 5))
+    }
+    offset += 2 + length
+  }
+  return null
+}
+
+function readWebpSize(buf: Buffer): ImageSize | null {
+  if (
+    buf.length < 30 ||
+    buf.toString('ascii', 0, 4) !== 'RIFF' ||
+    buf.toString('ascii', 8, 12) !== 'WEBP'
+  ) {
+    return null
+  }
+  const chunk = buf.toString('ascii', 12, 16)
+  if (chunk === 'VP8X') {
+    return positiveSize(1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3))
+  }
+  if (chunk === 'VP8L' && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21)
+    return positiveSize((bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1)
+  }
+  if (chunk === 'VP8 ') {
+    return positiveSize(buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff)
+  }
+  return null
+}
+
+/** 读取 public/ 下本地图片的固有尺寸，用于 width/height 属性减少 CLS */
+function readLocalImageSize(src: string): ImageSize | null {
+  if (!src.startsWith('/') || src.startsWith('//')) return null
+  const cleanPath = src.split(/[?#]/)[0]
+  if (!cleanPath) return null
+
+  const filePath = path.resolve(PUBLIC_DIR, cleanPath.replace(/^\/+/, ''))
+  if (!filePath.startsWith(PUBLIC_DIR)) return null
+  if (imageSizeCache.has(filePath)) return imageSizeCache.get(filePath) ?? null
+
+  let size: ImageSize | null = null
+  try {
+    const ext = path.extname(filePath).toLowerCase()
+    if (ext === '.svg') {
+      size = readSvgSize(fs.readFileSync(filePath, 'utf8').slice(0, 4096))
+    } else if (ext === '.png') {
+      size = readPngSize(fs.readFileSync(filePath))
+    } else if (ext === '.gif') {
+      size = readGifSize(fs.readFileSync(filePath))
+    } else if (ext === '.jpg' || ext === '.jpeg') {
+      size = readJpegSize(fs.readFileSync(filePath))
+    } else if (ext === '.webp') {
+      size = readWebpSize(fs.readFileSync(filePath))
+    }
+  } catch {
+    size = null
+  }
+  imageSizeCache.set(filePath, size)
+  return size
+}
+
 function createMarkdownIt(): MarkdownIt {
   const md = new MarkdownItCallable({
     html: true,
@@ -259,12 +383,20 @@ function createMarkdownIt(): MarkdownIt {
     const { base } = env as RenderEnv
     const token = tokens[idx]!
     const src = token.attrGet('src')
-    if (typeof src === 'string') token.attrSet('src', withBase(src, base))
+    if (typeof src === 'string') {
+      const size = readLocalImageSize(src)
+      if (size) {
+        token.attrSet('width', String(size.width))
+        token.attrSet('height', String(size.height))
+      }
+      token.attrSet('src', withBase(src, base))
+    }
     // 覆盖 markdown-it 默认 image 规则后需要自行把子 token 渲染回 alt，
     // 否则会保留空的 alt 属性，丢失图片说明
     token.attrSet('alt', self.renderInlineAsText(token.children ?? [], options, env))
     token.attrSet('loading', 'lazy')
     token.attrSet('decoding', 'async')
+    token.attrSet('tabindex', '0')
     token.attrJoin('class', 'zoomable')
 
     const title = token.attrGet('title')

@@ -42,6 +42,30 @@ function countOccurrences(text: string, keyword: string): number {
   return count
 }
 
+interface IndexedDocument {
+  fields: Record<SearchField, string>
+  haystack: string
+}
+
+/** 预计算小写字段，避免每次按键都对全部文档重复转换 */
+const indexedCache = new WeakMap<SearchDocument, IndexedDocument>()
+
+function getIndexedDocument(doc: SearchDocument): IndexedDocument {
+  const cached = indexedCache.get(doc)
+  if (cached) return cached
+
+  const fields: Record<SearchField, string> = {
+    title: doc.title.toLowerCase(),
+    tags: doc.tags.join(' ').toLowerCase(),
+    category: doc.category.toLowerCase(),
+    description: doc.description.toLowerCase(),
+    content: doc.content.toLowerCase(),
+  }
+  const indexed: IndexedDocument = { fields, haystack: Object.values(fields).join(' ') }
+  indexedCache.set(doc, indexed)
+  return indexed
+}
+
 function buildSnippet(content: string, keywords: string[]): string {
   const lower = content.toLowerCase()
 
@@ -69,16 +93,10 @@ export function searchPosts(
 
   const results: SearchResult[] = []
 
-  for (const doc of documents) {
-    const fields: Record<SearchField, string> = {
-      title: doc.title.toLowerCase(),
-      tags: doc.tags.join(' ').toLowerCase(),
-      category: doc.category.toLowerCase(),
-      description: doc.description.toLowerCase(),
-      content: doc.content.toLowerCase(),
-    }
+  const queryText = keywords.join(' ')
 
-    const haystack = Object.values(fields).join(' ')
+  for (const doc of documents) {
+    const { fields, haystack } = getIndexedDocument(doc)
     if (!keywords.every((keyword) => haystack.includes(keyword))) continue
 
     let score = 0
@@ -94,6 +112,10 @@ export function searchPosts(
       // 标题以关键词开头：通常是用户想找的那篇
       if (fields.title.startsWith(keyword)) score += 5
     }
+
+    // 标题完整命中或包含完整查询词时额外加权，强化标题匹配优先级
+    if (fields.title === queryText) score += 20
+    else if (fields.title.includes(queryText)) score += 8
 
     results.push({
       doc,

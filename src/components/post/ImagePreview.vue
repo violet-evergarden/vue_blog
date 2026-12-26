@@ -2,17 +2,56 @@
 import { X } from 'lucide-vue-next'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMounted } from '@/composables/useMounted'
+import { lockBodyScroll, unlockBodyScroll } from '@/utils/scroll-lock'
 
 const props = defineProps<{ src: string | null; alt?: string }>()
 
 const emit = defineEmits<{ close: [] }>()
 
 const isMounted = useMounted()
+const dialog = ref<HTMLElement | null>(null)
 const closeButton = ref<HTMLButtonElement | null>(null)
 const imageFailed = ref(false)
 
+let isOpen = false
+let previousFocus: HTMLElement | null = null
+let scrollLocked = false
+
+function lockScroll(): void {
+  if (scrollLocked) return
+  scrollLocked = true
+  lockBodyScroll()
+}
+
+function unlockScroll(): void {
+  if (!scrollLocked) return
+  scrollLocked = false
+  unlockBodyScroll()
+}
+
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') emit('close')
+  if (!props.src) return
+
+  if (event.key === 'Escape') {
+    emit('close')
+    return
+  }
+
+  if (event.key === 'Tab') {
+    const focusable = dialog.value?.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    )
+    const first = focusable?.[0]
+    const last = focusable && focusable.length > 0 ? focusable[focusable.length - 1] : undefined
+    if (!first || !last) return
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
 }
 
 watch(
@@ -20,12 +59,19 @@ watch(
   async (src) => {
     imageFailed.value = false
     if (src) {
-      // 打开时锁定页面滚动，并把焦点移到关闭按钮
-      document.body.style.overflow = 'hidden'
+      if (!isOpen) {
+        isOpen = true
+        previousFocus =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null
+        lockScroll()
+      }
       await nextTick()
       closeButton.value?.focus()
-    } else {
-      document.body.style.overflow = ''
+    } else if (isOpen) {
+      isOpen = false
+      unlockScroll()
+      previousFocus?.focus()
+      previousFocus = null
     }
   },
 )
@@ -36,7 +82,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  document.body.style.overflow = ''
+  unlockScroll()
 })
 </script>
 
@@ -45,6 +91,7 @@ onBeforeUnmount(() => {
     <Transition name="zoom">
       <div
         v-if="src"
+        ref="dialog"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs sm:p-10"
         role="dialog"
         aria-modal="true"

@@ -19,12 +19,16 @@ export const siteConfig = {
 
   author: {
     name: 'Jax',
+    /** 身份定位，用于首页个人卡片与关于页 */
+    role: '前端工程师 · 独立开发者',
     /** 头像图片（放在 public 目录下；带上部署前缀，适配 GitHub Pages 子路径） */
     avatar: `${import.meta.env.BASE_URL}images/avatar.svg`,
     /** 首页 Hero 主标题 */
     headline: '记录技术、创造与思考',
     /** 首页 Hero 简介 */
     bio: '分享技术实践、独立开发、AI、编程以及日常思考。',
+    /** 技术方向，用于首页 Hero 展示 */
+    focus: ['前端工程', '静态站点', '独立开发', 'AI 应用'],
     location: '中国',
     github: 'https://github.com/violet-evergarden',
     email: 'hello@example.com',
@@ -36,6 +40,7 @@ export const siteConfig = {
     { label: '文章', to: '/posts' },
     { label: '分类', to: '/categories' },
     { label: '标签', to: '/tags' },
+    { label: '项目', to: '/projects' },
     { label: '关于', to: '/about' },
   ],
 

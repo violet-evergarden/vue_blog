@@ -35,7 +35,7 @@ interface ServerEntry {
 }
 
 /** 不参与预渲染的固定页面路由 */
-const STATIC_ROUTES = ['/', '/posts', '/categories', '/tags', '/about']
+const STATIC_ROUTES = ['/', '/posts', '/categories', '/tags', '/projects', '/about']
 
 function escapeXml(value: string): string {
   return value
@@ -79,6 +79,7 @@ function buildSitemap(siteUrl: string, posts: PostMeta[]): string {
     { loc: '/posts', lastmod: latest, changefreq: 'weekly', priority: '0.9' },
     { loc: '/categories', lastmod: latest, changefreq: 'weekly', priority: '0.7' },
     { loc: '/tags', lastmod: latest, changefreq: 'weekly', priority: '0.6' },
+    { loc: '/projects', lastmod: latest, changefreq: 'monthly', priority: '0.7' },
     { loc: '/about', changefreq: 'monthly', priority: '0.7' },
     ...posts.map((post) => ({
       loc: `/posts/${post.slug}`,

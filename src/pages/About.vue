@@ -1,7 +1,8 @@
 <!-- 关于页面正文来自 src/content/about.md，在构建期渲染为 HTML -->
 <!-- eslint-disable vue/no-v-html -->
 <script setup lang="ts">
-import { Github, Mail, MapPin, Rss } from 'lucide-vue-next'
+import { ArrowUpRight, Github, Mail, MapPin, Rss } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
 import about from '@/content/about.md'
 import { useSeo } from '@/composables/useSeo'
 import { siteConfig } from '@/config/site'
@@ -34,6 +35,15 @@ useSeo({
           </p>
 
           <ul class="mt-5 space-y-2.5 border-t border-line pt-5 text-sm text-muted">
+            <li>
+              <RouterLink
+                to="/projects"
+                class="inline-flex items-center gap-2 transition-colors hover:text-fg"
+              >
+                <ArrowUpRight class="size-4" />
+                项目
+              </RouterLink>
+            </li>
             <li>
               <a
                 :href="siteConfig.author.github"

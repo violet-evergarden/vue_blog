@@ -102,6 +102,16 @@ onBeforeUnmount(() => {
   root.value?.removeEventListener('error', onImageError, true)
 })
 
+/** 键盘聚焦图片时，Enter / Space 打开图片预览 */
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  const target = event.target
+  if (!(target instanceof HTMLImageElement)) return
+  if (!root.value?.contains(target)) return
+  event.preventDefault()
+  emit('preview', { src: target.currentSrc || target.src, alt: target.alt })
+}
+
 /**
  * 正文是静态 HTML，内部交互统一通过事件委托处理：
  * 代码复制、图片放大、站内链接走前端路由。
@@ -138,5 +148,5 @@ async function onClick(event: MouseEvent): Promise<void> {
 
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -->
-  <div ref="root" class="prose" @click="onClick" v-html="html" />
+  <div ref="root" class="prose" @click="onClick" @keydown="onKeydown" v-html="html" />
 </template>

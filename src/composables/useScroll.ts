@@ -1,28 +1,52 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 
+type ScrollListener = (scrollY: number) => void
+
+const listeners = new Set<ScrollListener>()
+let listening = false
+let ticking = false
+
+function notify(): void {
+  if (ticking) return
+  ticking = true
+  window.requestAnimationFrame(() => {
+    ticking = false
+    const y = window.scrollY
+    for (const listener of listeners) listener(y)
+  })
+}
+
+/** 多个组件共享同一个 passive scroll 监听，避免重复绑定与重复 rAF */
+function subscribe(listener: ScrollListener): () => void {
+  listeners.add(listener)
+  if (!listening) {
+    listening = true
+    window.addEventListener('scroll', notify, { passive: true })
+  }
+  return () => {
+    listeners.delete(listener)
+    if (listeners.size === 0 && listening) {
+      listening = false
+      window.removeEventListener('scroll', notify)
+    }
+  }
+}
+
 /** 响应式的 window.scrollY（通过 requestAnimationFrame 节流） */
 export function useScrollY(): Ref<number> {
   const y = ref(0)
-  let ticking = false
-
-  const update = () => {
-    y.value = window.scrollY
-    ticking = false
-  }
-
-  const onScroll = () => {
-    if (ticking) return
-    ticking = true
-    window.requestAnimationFrame(update)
-  }
+  let unsubscribe: (() => void) | undefined
 
   onMounted(() => {
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    y.value = window.scrollY
+    unsubscribe = subscribe((next) => {
+      y.value = next
+    })
   })
 
   onBeforeUnmount(() => {
-    window.removeEventListener('scroll', onScroll)
+    unsubscribe?.()
+    unsubscribe = undefined
   })
 
   return y

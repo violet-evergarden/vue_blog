@@ -11,6 +11,7 @@ import PostContent from '@/components/post/PostContent.vue'
 import PostCover from '@/components/post/PostCover.vue'
 import PostMeta from '@/components/post/PostMeta.vue'
 import PostNav from '@/components/post/PostNav.vue'
+import PostSummary from '@/components/post/PostSummary.vue'
 import PostTOC from '@/components/post/PostTOC.vue'
 import RelatedPosts from '@/components/post/RelatedPosts.vue'
 import { scrollToHeading, useScrollY } from '@/composables/useScroll'
@@ -132,7 +133,7 @@ async function copyLink(): Promise<void> {
             <PostMeta :post="post" show-category show-updated class="mt-8" />
 
             <h1
-              class="mt-4 text-[1.75rem] leading-[1.3] font-bold tracking-tight sm:text-[2.375rem]"
+              class="mt-4 text-[1.75rem] leading-[1.25] font-semibold tracking-tight sm:text-[2.375rem]"
             >
               {{ post.title }}
             </h1>
@@ -173,6 +174,8 @@ async function copyLink(): Promise<void> {
             </div>
 
             <PostContent :html="content.html" @preview="preview = $event" />
+
+            <PostSummary :post="post" />
 
             <footer
               class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6"

@@ -29,6 +29,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/Categories.vue'),
   },
   { path: '/tags', name: 'tags', component: () => import('@/pages/Tags.vue') },
+  { path: '/projects', name: 'projects', component: () => import('@/pages/Projects.vue') },
   { path: '/about', name: 'about', component: () => import('@/pages/About.vue') },
   {
     path: '/:pathMatch(.*)*',

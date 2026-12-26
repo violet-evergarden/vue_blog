@@ -54,10 +54,12 @@ function buildSeoData(options: SeoOptions): SeoData {
     { attr: 'property', key: 'og:site_name', content: siteConfig.name },
     { attr: 'property', key: 'og:locale', content: siteConfig.language.replace('-', '_') },
     { attr: 'property', key: 'og:image', content: image },
+    { attr: 'property', key: 'og:image:alt', content: title },
     { attr: 'name', key: 'twitter:card', content: 'summary_large_image' },
     { attr: 'name', key: 'twitter:title', content: title },
     { attr: 'name', key: 'twitter:description', content: options.description },
     { attr: 'name', key: 'twitter:image', content: image },
+    { attr: 'name', key: 'twitter:image:alt', content: title },
   ]
 
   if (type === 'article') {

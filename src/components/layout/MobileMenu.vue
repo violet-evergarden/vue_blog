@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, Github, Mail, Rss } from 'lucide-vue-next'
-import { watch } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { siteConfig } from '@/config/site'
 import { withBase } from '@/utils/format'
@@ -8,6 +8,18 @@ import { useUiStore } from '@/stores/ui'
 
 const route = useRoute()
 const ui = useUiStore()
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && ui.isMobileMenuOpen) ui.closeMobileMenu()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
 
 // 路由变化后自动收起菜单
 watch(

@@ -19,7 +19,11 @@ export function fontPreload(): Plugin {
     },
 
     generateBundle(_options, bundle) {
-      const fonts = Object.keys(bundle).filter((fileName) => fileName.endsWith('.woff2'))
+      // 只预加载首屏正文使用的无衬线字体；等宽字体由 font-display: swap 按需加载，
+      // 避免两个字体文件在首屏竞争带宽影响 LCP。
+      const fonts = Object.keys(bundle).filter(
+        (fileName) => fileName.endsWith('.woff2') && !/mono/i.test(fileName),
+      )
       if (fonts.length === 0) return
 
       const links = fonts

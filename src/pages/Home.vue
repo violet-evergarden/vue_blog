@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Github, Mail, MapPin, Rss } from 'lucide-vue-next'
+import { ArrowRight, Github, MapPin, Rss } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
@@ -49,6 +49,20 @@ const tagNames = computed(() => tags.map((tag) => tag.name))
               {{ siteConfig.author.bio }}
             </p>
 
+            <ul
+              class="mt-6 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted"
+              aria-label="技术方向"
+            >
+              <li
+                v-for="item in siteConfig.author.focus"
+                :key="item"
+                class="inline-flex items-center gap-2"
+              >
+                <span class="size-1 rounded-full bg-accent" aria-hidden="true" />
+                {{ item }}
+              </li>
+            </ul>
+
             <div class="mt-8 flex flex-wrap items-center gap-3">
               <BaseButton to="/posts" size="lg">
                 浏览文章
@@ -58,10 +72,13 @@ const tagNames = computed(() => tags.map((tag) => tag.name))
                 <Github class="size-4" />
                 GitHub
               </BaseButton>
-              <BaseButton :href="`mailto:${siteConfig.author.email}`" variant="ghost" size="lg">
-                <Mail class="size-4" />
-                邮箱
-              </BaseButton>
+              <RouterLink
+                to="/about"
+                class="inline-flex items-center gap-1 px-2 text-sm text-muted transition-colors hover:text-fg"
+              >
+                关于我
+                <ArrowRight class="size-3.5" />
+              </RouterLink>
             </div>
           </div>
 
@@ -77,31 +94,45 @@ const tagNames = computed(() => tags.map((tag) => tag.name))
                   fetchpriority="high"
                   decoding="async"
                 />
-                <div>
+                <div class="min-w-0">
                   <p class="text-lg font-semibold">{{ siteConfig.author.name }}</p>
-                  <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-subtle">
+                  <p class="mt-0.5 text-sm text-muted">{{ siteConfig.author.role }}</p>
+                  <p class="mt-1 inline-flex items-center gap-1 text-xs text-subtle">
                     <MapPin class="size-3" />
                     {{ siteConfig.author.location }}
                   </p>
                 </div>
               </div>
 
-              <dl
-                class="mt-6 grid grid-cols-3 divide-x divide-line border-t border-line pt-5 text-center"
+              <div
+                class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-sm"
               >
-                <div>
-                  <dt class="text-xs text-subtle">文章</dt>
-                  <dd class="mt-1 font-mono text-lg font-medium">{{ posts.length }}</dd>
-                </div>
-                <div>
-                  <dt class="text-xs text-subtle">分类</dt>
-                  <dd class="mt-1 font-mono text-lg font-medium">{{ categories.length }}</dd>
-                </div>
-                <div>
-                  <dt class="text-xs text-subtle">标签</dt>
-                  <dd class="mt-1 font-mono text-lg font-medium">{{ tags.length }}</dd>
-                </div>
-              </dl>
+                <a
+                  :href="siteConfig.author.github"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-fg"
+                >
+                  <Github class="size-4" />
+                  GitHub
+                </a>
+                <RouterLink
+                  to="/projects"
+                  class="inline-flex items-center gap-1 text-muted transition-colors hover:text-fg"
+                >
+                  项目
+                  <ArrowRight class="size-3.5" />
+                </RouterLink>
+                <a
+                  :href="withBase('/rss.xml')"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-fg"
+                >
+                  <Rss class="size-4" />
+                  RSS
+                </a>
+              </div>
             </div>
           </div>
         </div>

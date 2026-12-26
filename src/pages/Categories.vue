@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import EmptyState from '@/components/common/EmptyState.vue'
 import PostList from '@/components/post/PostList.vue'
 import { useSeo } from '@/composables/useSeo'
 import { categories, posts } from '@/utils/posts'
@@ -74,5 +75,20 @@ function toggle(name: string): void {
       </div>
       <PostList :posts="selectedCategory.posts" class="mt-8" />
     </section>
+
+    <EmptyState
+      v-else-if="selected"
+      class="mt-14"
+      title="分类不存在"
+      :description="`没有找到「${selected}」分类对应的文章。`"
+    >
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        @click="router.replace({ query: {} })"
+      >
+        查看全部分类
+      </button>
+    </EmptyState>
   </div>
 </template>
